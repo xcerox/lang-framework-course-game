@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn LangChain by Building — Interactive guide</title>
+<meta name="description" content="Interactive, bilingual (English/Spanish) visual guide to the LangChain, LangGraph, LangSmith and Deep Agents ecosystem in Python, using only free models.">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f7f6f3;
+  --surface: #ffffff;
+  --surface-2: #f0eee9;
+  --border: #e2dfd8;
+  --text: #191919;
+  --text-2: #5c5c5c;
+  --accent: #257de0;
+  --accent-soft: #e3effc;
+  --sys: #6b6b6b;
+  --human: #257de0;
+  --ai: #008a17;
+  --tool: #f47230;
+  --ok: #008a17;
+  --code-bg: #1f2328;
+  --code-text: #e6edf3;
+  --shadow: 0 1px 2px rgba(0,0,0,.05), 0 4px 16px rgba(0,0,0,.05);
+  --series-1: #257de0;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121212;
+  --surface: #1b1b1b;
+  --surface-2: #242424;
+  --border: #333333;
+  --text: #efefef;
+  --text-2: #a3a3a3;
+  --accent: #338ced;
+  --accent-soft: #16263a;
+  --sys: #9c9c9c;
+  --human: #338ced;
+  --ai: #0aac23;
+  --tool: #e76624;
+  --ok: #0aac23;
+  --code-bg: #0d1117;
+  --code-text: #e6edf3;
+  --shadow: none;
+  --series-1: #338ced;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+}
+code, pre { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-size: .88em; }
+:not(pre) > code { background: var(--surface-2); padding: .1em .35em; border-radius: 4px; }
+pre { background: var(--code-bg); color: var(--code-text); padding: 14px 16px; border-radius: 10px; overflow-x: auto; margin: 12px 0; line-height: 1.5; }
+pre .c { color: #8b949e; } pre .s { color: #a5d6ff; } pre .k { color: #ff7b72; } pre .f { color: #d2a8ff; }
+a { color: var(--accent); }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* header */
+header.top {
+  position: sticky; top: 0; z-index: 10; backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--bg) 85%, transparent); border-bottom: 1px solid var(--border);
+}
+.top-inner { max-width: 1120px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 16px; }
+.brand { font-weight: 700; white-space: nowrap; }
+.brand span { color: var(--accent); }
+nav.sections { display: flex; gap: 4px; overflow-x: auto; flex: 1; scrollbar-width: none; }
+nav.sections a { color: var(--text-2); text-decoration: none; font-size: 14px; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+nav.sections a:hover { background: var(--surface-2); color: var(--text); }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; padding: 2px; background: var(--surface); }
+.seg button { border: 0; background: transparent; color: var(--text-2); padding: 3px 11px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.icon-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; width: 32px; height: 32px; }
+
+main { max-width: 1120px; margin: 0 auto; padding: 0 20px 80px; }
+section { padding: 56px 0 8px; }
+h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; margin: 0 0 12px; letter-spacing: -.02em; }
+h2 { font-size: 1.7rem; margin: 0 0 6px; letter-spacing: -.01em; }
+h3 { margin: 0 0 6px; font-size: 1.1rem; }
+.kicker { text-transform: uppercase; letter-spacing: .08em; font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+.lead { color: var(--text-2); font-size: 1.1rem; max-width: 760px; margin: 0 0 20px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: var(--shadow); }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+.btn { text-decoration: none; display: inline-block; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 7px 14px; border-radius: 8px; font-size: 14px; font-weight: 600; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.muted { color: var(--text-2); font-size: 14px; }
+.note { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 14px 0; font-size: 15px; }
+
+/* hero */
+.hero { padding-top: 64px; }
+.stats { display: flex; gap: 28px; flex-wrap: wrap; margin: 24px 0 8px; }
+.stat b { display: block; font-size: 1.9rem; line-height: 1.1; }
+.stat span { color: var(--text-2); font-size: 14px; }
+.progress { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; max-width: 520px; margin-top: 10px; }
+.progress > div { height: 100%; background: var(--accent); border-radius: 999px; transition: width .6s; }
+
+/* ecosystem map */
+.eco { display: grid; grid-template-columns: 1fr 190px; gap: 10px; }
+.eco-stack { display: grid; gap: 10px; }
+.piece { text-align: left; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); border-radius: 12px; padding: 12px 14px; transition: border-color .15s, transform .15s, background .15s; }
+.piece:hover { transform: translateY(-1px); border-color: var(--accent); }
+.piece.active { border-color: var(--accent); background: var(--accent-soft); }
+.piece b { display: block; font-size: 15px; }
+.piece small { color: var(--text-2); font-size: 13px; }
+.piece.side { height: 100%; display: flex; flex-direction: column; justify-content: center; }
+.integrations { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.integrations .piece { padding: 8px 10px; }
+.eco-detail { margin-top: 16px; min-height: 140px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.chip { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); }
+@media (max-width: 700px) { .eco { grid-template-columns: 1fr; } .integrations { grid-template-columns: repeat(2, 1fr); } }
+
+/* engines diagram */
+.flow { width: 100%; height: auto; display: block; }
+.flow .node rect { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; transition: all .3s; }
+.flow .node text { fill: var(--text); font-size: 15px; font-weight: 600; font-family: inherit; }
+.flow .node text.sub { fill: var(--text-2); font-size: 12px; font-weight: 400; }
+.flow .edge { fill: none; stroke: var(--border); stroke-width: 2; transition: all .3s; }
+.flow .on rect { stroke: var(--accent); fill: var(--accent-soft); }
+.flow .edge.on { stroke: var(--accent); stroke-dasharray: 6 6; animation: dash 1s linear infinite; }
+.flow .off { opacity: .35; }
+@keyframes dash { to { stroke-dashoffset: -12; } }
+@media (prefers-reduced-motion: reduce) { .flow .edge.on { animation: none; } * { transition: none !important; } }
+ul.pros { margin: 8px 0 0; padding-left: 20px; }
+ul.pros li { margin: 2px 0; }
+
+/* memory demo */
+.msgs { display: flex; flex-direction: column; gap: 6px; min-height: 320px; }
+.msg { display: grid; grid-template-columns: 74px 1fr auto; gap: 10px; align-items: center; padding: 7px 10px; border-radius: 8px; background: var(--surface-2); font-size: 14px; border-left: 4px solid var(--sys); animation: pop .25s ease-out; }
+.msg.human { border-left-color: var(--human); }
+.msg.ai { border-left-color: var(--ai); }
+.msg.dropped { opacity: .35; text-decoration: line-through; }
+.msg .role { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 11px; font-weight: 700; color: var(--text-2); text-transform: uppercase; }
+.msg .tok { font-size: 12px; color: var(--text-2); white-space: nowrap; }
+@keyframes pop { from { opacity: 0; transform: translateY(4px); } }
+.switch { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; user-select: none; }
+.switch input { width: 36px; height: 20px; appearance: none; background: var(--border); border-radius: 999px; position: relative; cursor: pointer; transition: background .2s; margin: 0; }
+.switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .2s; }
+.switch input:checked { background: var(--accent); }
+.switch input:checked::after { left: 18px; }
+.chart-wrap { position: relative; }
+.chart text { fill: var(--text-2); font-size: 12px; font-family: inherit; }
+.chart .grid { stroke: var(--border); stroke-width: 1; }
+.chart .bar { fill: var(--series-1); }
+.chart .hit { fill: transparent; cursor: default; }
+.chart .hit:hover + .bar, .chart .bar.hl { opacity: .8; }
+.tooltip { position: absolute; pointer-events: none; background: var(--text); color: var(--bg); font-size: 13px; padding: 6px 9px; border-radius: 6px; white-space: nowrap; opacity: 0; transition: opacity .1s; transform: translate(-50%, -110%); }
+details.table-view { margin-top: 8px; font-size: 14px; }
+details.table-view table { border-collapse: collapse; margin-top: 6px; }
+details.table-view th, details.table-view td { border-bottom: 1px solid var(--border); padding: 3px 12px 3px 0; text-align: left; }
+.answer { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--surface-2); font-size: 14px; min-height: 44px; }
+
+/* invoke / stream / batch */
+.calls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+@media (max-width: 900px) { .calls { grid-template-columns: 1fr; } }
+.calls .card { display: flex; flex-direction: column; gap: 10px; }
+.screen { background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 12px; min-height: 130px; font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; white-space: pre-wrap; }
+.screen .dim { color: #8b949e; }
+.cursor { display: inline-block; width: 7px; height: 14px; background: var(--code-text); vertical-align: -2px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.lanes { display: flex; flex-direction: column; gap: 6px; }
+.lane { display: grid; grid-template-columns: 54px 1fr; gap: 8px; align-items: center; font-size: 12px; color: var(--text-2); }
+.lane .track { height: 14px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
+.lane .fill { height: 100%; width: 0; background: var(--series-1); border-radius: 4px; }
+.lane .fill.done { background: var(--ok); }
+input[type=range] { accent-color: var(--accent); }
+
+/* cycle */
+.cycle { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; position: relative; }
+@media (max-width: 760px) { .cycle { grid-template-columns: 1fr; } }
+.step { text-align: left; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); border-radius: 12px; padding: 14px; position: relative; }
+.step .n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--surface-2); font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+.step.active { border-color: var(--accent); background: var(--accent-soft); }
+.step.active .n { background: var(--accent); color: #fff; }
+.step b { display: block; }
+
+/* roadmap */
+.part { margin-bottom: 14px; }
+.part summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; }
+.part summary::-webkit-details-marker { display: none; }
+.part summary h3 { margin: 0; }
+.part summary .pp { font-size: 13px; color: var(--text-2); white-space: nowrap; }
+.part[open] summary { border-bottom: 1px solid var(--border); }
+.part.card { padding: 0; }
+.chapters { padding: 6px 18px 12px; }
+.chapter { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--border); align-items: start; }
+.chapter:last-child { border-bottom: 0; }
+.chapter .num { font-weight: 700; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.chapter .proj { font-size: 14px; color: var(--text-2); }
+.status { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.status.done { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.status.wip { background: color-mix(in srgb, var(--tool) 16%, transparent); color: var(--tool); }
+.status.todo { background: var(--surface-2); color: var(--text-2); }
+.capstone { font-size: 11px; font-weight: 700; color: var(--tool); text-transform: uppercase; letter-spacing: .05em; margin-left: 6px; }
+
+/* quiz */
+.q { padding: 14px 0; border-bottom: 1px solid var(--border); }
+.q:last-child { border-bottom: 0; }
+.q .a { display: none; margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: var(--accent-soft); font-size: 15px; }
+.q.open .a { display: block; }
+
+footer { border-top: 1px solid var(--border); padding: 28px 20px; text-align: center; color: var(--text-2); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">🦜 <span>LangChain</span> <span data-i18n="brand.by"></span></div>
+    <nav class="sections" aria-label="Sections">
+      <a href="#map" data-i18n="nav.map"></a>
+      <a href="#engines" data-i18n="nav.engines"></a>
+      <a href="#memory" data-i18n="nav.memory"></a>
+      <a href="#calls" data-i18n="nav.calls"></a>
+      <a href="#cycle" data-i18n="nav.cycle"></a>
+      <a href="#roadmap" data-i18n="nav.roadmap"></a>
+      <a href="#quiz" data-i18n="nav.quiz"></a>
+    </nav>
+    <div class="seg" role="group" aria-label="Language">
+      <button data-lang="en" aria-pressed="true">EN</button>
+      <button data-lang="es" aria-pressed="false">ES</button>
+    </div>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle theme">◐</button>
+  </div>
+</header>
+
+<main>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="kicker" data-i18n="hero.kicker"></div>
+  <h1 data-i18n="hero.title"></h1>
+  <p class="lead" data-i18n="hero.lead"></p>
+  <div class="row">
+    <a class="btn primary" href="#map" data-i18n="hero.start"></a>
+    <a class="btn" id="repoLink" href="../README.md" data-i18n="hero.repo"></a>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="statDone">–</b><span data-i18n="hero.statDone"></span></div>
+    <div class="stat"><b>5</b><span data-i18n="hero.statParts"></span></div>
+    <div class="stat"><b>0 €</b><span data-i18n="hero.statCost"></span></div>
+    <div class="stat"><b>2</b><span data-i18n="hero.statEngines"></span></div>
+  </div>
+  <div class="progress" role="progressbar" aria-label="Progress"><div id="progressBar" style="width:0"></div></div>
+</section>
+
+<!-- 1. ECOSYSTEM MAP -->
+<section id="map">
+  <div class="kicker">01</div>
+  <h2 data-i18n="map.title"></h2>
+  <p class="lead" data-i18n="map.lead"></p>
+  <div class="card">
+    <div class="eco">
+      <div class="eco-stack">
+        <button class="piece" data-piece="deepagents"><b>Deep Agents</b><small data-i18n="map.short.deepagents"></small></button>
+        <button class="piece" data-piece="langchain"><b>langchain</b><small data-i18n="map.short.langchain"></small></button>
+        <button class="piece" data-piece="langgraph"><b>LangGraph</b><small data-i18n="map.short.langgraph"></small></button>
+        <button class="piece" data-piece="core"><b>langchain-core</b><small data-i18n="map.short.core"></small></button>
+        <div class="integrations">
+          <button class="piece" data-piece="integrations"><b>-openai</b><small>LM Studio</small></button>
+          <button class="piece" data-piece="integrations"><b>-openrouter</b><small>:free</small></button>
+          <button class="piece" data-piece="integrations"><b>-anthropic</b><small>…</small></button>
+          <button class="piece" data-piece="integrations"><b>+ 100s</b><small data-i18n="map.short.more"></small></button>
+        </div>
+      </div>
+      <button class="piece side" data-piece="langsmith"><b>LangSmith</b><small data-i18n="map.short.langsmith"></small></button>
+    </div>
+    <div class="eco-detail" id="ecoDetail" aria-live="polite"></div>
+  </div>
+  <div class="note" data-i18n="map.legacy"></div>
+</section>
+
+<!-- 2. ENGINES -->
+<section id="engines">
+  <div class="kicker">02</div>
+  <h2 data-i18n="eng.title"></h2>
+  <p class="lead" data-i18n="eng.lead"></p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="seg" role="group" aria-label="PROFILE">
+        <button data-profile="lmstudio" aria-pressed="true">PROFILE=lmstudio</button>
+        <button data-profile="openrouter" aria-pressed="false">PROFILE=openrouter</button>
+      </div>
+      <span class="muted" data-i18n="eng.hint"></span>
+    </div>
+    <svg class="flow" viewBox="0 0 960 240" role="img" aria-labelledby="flowTitle">
+      <title id="flowTitle">create_model() → init_chat_model → ChatOpenAI / ChatOpenRouter</title>
+      <path class="edge on" d="M160 120 H200"/>
+      <path class="edge on" d="M350 120 H390"/>
+      <path class="edge lm" d="M540 120 C565 120 565 47 590 47"/>
+      <path class="edge or" d="M540 120 C565 120 565 193 590 193"/>
+      <path class="edge lm" d="M750 47 H790"/>
+      <path class="edge or" d="M750 193 H790"/>
+      <g class="node on"><rect x="10" y="93" width="150" height="54" rx="10"/><text x="85" y="116" text-anchor="middle" data-i18n="eng.node.code"></text><text class="sub" x="85" y="134" text-anchor="middle">chat.py</text></g>
+      <g class="node on"><rect x="200" y="93" width="150" height="54" rx="10"/><text x="275" y="116" text-anchor="middle">create_model()</text><text class="sub" x="275" y="134" text-anchor="middle" id="flowPerfil">PROFILE=lmstudio</text></g>
+      <g class="node on"><rect x="390" y="93" width="150" height="54" rx="10"/><text x="465" y="116" text-anchor="middle">init_chat_model</text><text class="sub" x="465" y="134" text-anchor="middle" data-i18n="eng.node.factory"></text></g>
+      <g class="node lm"><rect x="590" y="20" width="160" height="54" rx="10"/><text x="670" y="43" text-anchor="middle">ChatOpenAI</text><text class="sub" x="670" y="61" text-anchor="middle">langchain-openai</text></g>
+      <g class="node or"><rect x="590" y="166" width="160" height="54" rx="10"/><text x="670" y="189" text-anchor="middle">ChatOpenRouter</text><text class="sub" x="670" y="207" text-anchor="middle">langchain-openrouter</text></g>
+      <g class="node lm"><rect x="790" y="20" width="160" height="54" rx="10"/><text x="870" y="43" text-anchor="middle">LM Studio</text><text class="sub" x="870" y="61" text-anchor="middle" data-i18n="eng.node.mac"></text></g>
+      <g class="node or"><rect x="790" y="166" width="160" height="54" rx="10"/><text x="870" y="189" text-anchor="middle">OpenRouter</text><text class="sub" x="870" y="207" text-anchor="middle">openrouter.ai · :free</text></g>
+    </svg>
+    <div class="grid-2" style="margin-top:14px">
+      <div><pre id="engCode"></pre></div>
+      <div><h3 id="engName"></h3><ul class="pros" id="engPros"></ul></div>
+    </div>
+  </div>
+  <div class="note" data-i18n="eng.note"></div>
+</section>
+
+<!-- 3. MEMORY -->
+<section id="memory">
+  <div class="kicker">03</div>
+  <h2 data-i18n="mem.title"></h2>
+  <p class="lead" data-i18n="mem.lead"></p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <div class="row">
+        <button class="btn primary" id="memNext" data-i18n="mem.next"></button>
+        <button class="btn" id="memReset" data-i18n="mem.reset"></button>
+      </div>
+      <label class="switch"><input type="checkbox" id="memHistory" checked> <span data-i18n="mem.toggle"></span></label>
+    </div>
+    <div class="grid-2">
+      <div>
+        <div class="muted" data-i18n="mem.sent"></div>
+        <div class="msgs" id="memMsgs" aria-live="polite"></div>
+      </div>
+      <div>
+        <div class="muted" data-i18n="mem.chartTitle"></div>
+        <div class="chart-wrap" id="memChartWrap">
+          <svg class="chart" id="memChart" viewBox="0 0 520 300" role="img" aria-label="Input tokens per turn"></svg>
+          <div class="tooltip" id="memTip"></div>
+        </div>
+        <details class="table-view"><summary data-i18n="mem.table"></summary><table id="memTable"></table></details>
+        <div class="answer" id="memAnswer"></div>
+      </div>
+    </div>
+  </div>
+  <div class="note" data-i18n="mem.note"></div>
+</section>
+
+<!-- 4. CALLS -->
+<section id="calls">
+  <div class="kicker">04</div>
+  <h2 data-i18n="calls.title"></h2>
+  <p class="lead" data-i18n="calls.lead"></p>
+  <div class="calls">
+    <div class="card">
+      <h3><code>invoke</code></h3>
+      <div class="muted" data-i18n="calls.invoke"></div>
+      <div class="screen" id="scrInvoke"></div>
+      <button class="btn primary" data-run="invoke" data-i18n="calls.run"></button>
+    </div>
+    <div class="card">
+      <h3><code>stream</code></h3>
+      <div class="muted" data-i18n="calls.stream"></div>
+      <div class="screen" id="scrStream"></div>
+      <button class="btn primary" data-run="stream" data-i18n="calls.run"></button>
+    </div>
+    <div class="card">
+      <h3><code>batch</code></h3>
+      <div class="muted" data-i18n="calls.batch"></div>
+      <label class="muted">max_concurrency: <b id="concVal">2</b>
+        <input type="range" id="conc" min="1" max="5" value="2" style="width:100%"></label>
+      <div class="lanes" id="lanes"></div>
+      <div class="muted" id="batchTime"></div>
+      <button class="btn primary" data-run="batch" data-i18n="calls.run"></button>
+    </div>
+  </div>
+  <div class="note" data-i18n="calls.note"></div>
+</section>
+
+<!-- 5. CYCLE -->
+<section id="cycle">
+  <div class="kicker">05</div>
+  <h2 data-i18n="cycle.title"></h2>
+  <p class="lead" data-i18n="cycle.lead"></p>
+  <div class="cycle" id="cycleSteps"></div>
+  <div class="card" style="margin-top:14px" id="cycleDetail" aria-live="polite"></div>
+</section>
+
+<!-- 6. ROADMAP -->
+<section id="roadmap">
+  <div class="kicker">06</div>
+  <h2 data-i18n="road.title"></h2>
+  <p class="lead" data-i18n="road.lead"></p>
+  <div id="parts"></div>
+</section>
+
+<!-- 7. QUIZ -->
+<section id="quiz">
+  <div class="kicker">07</div>
+  <h2 data-i18n="quiz.title"></h2>
+  <p class="lead" data-i18n="quiz.lead"></p>
+  <div class="card" id="quizList"></div>
+</section>
+
+</main>
+
+<footer>
+  <span data-i18n="footer"></span>
+</footer>
+
+<script>
+/* ------------------------------------------------------------------
+   Data. To update progress, edit the "status" of a chapter in CHAPTERS:
+   "done" | "wip" | "todo". Everything else (stats, bar) is derived.
+------------------------------------------------------------------- */
+const CHAPTERS = [
+  { n: 0,  part: 1, status: "done", dir: "00-setup",
+    en: ["Setup: uv, LM Studio on the Mac, free OpenRouter", "<code>check-connection</code> green with both profiles"],
+    es: ["Preparación: uv, LM Studio en el Mac, OpenRouter gratis", "<code>check-connection</code> en verde con ambos perfiles"] },
+  { n: 1,  part: 1, status: "done", dir: "01-models-and-messages",
+    en: ["Models and messages: <code>init_chat_model</code>, <code>invoke</code>, <code>stream</code>, <code>batch</code>", "Terminal chat with history and token counter"],
+    es: ["Modelos y mensajes: <code>init_chat_model</code>, <code>invoke</code>, <code>stream</code>, <code>batch</code>", "Chat de terminal con historial y contador de tokens"] },
+  { n: 2,  part: 1, status: "todo", en: ["Tools (<code>@tool</code>) and your first agent with <code>create_agent</code>", "Assistant with a calculator and a clock"], es: ["Herramientas (<code>@tool</code>) y tu primer agente con <code>create_agent</code>", "Asistente con calculadora y reloj"] },
+  { n: 3,  part: 1, status: "todo", en: ["Structured output (Pydantic, <code>ToolStrategy</code>, <code>with_structured_output</code>)", "Invoice / email data extractor"], es: ["Salida estructurada (Pydantic, <code>ToolStrategy</code>, <code>with_structured_output</code>)", "Extractor de datos de facturas/correos"] },
+  { n: 4,  part: 1, status: "todo", en: ["Short-term memory: checkpointers and <code>thread_id</code>", "Chat with per-user memory"], es: ["Memoria de corto plazo: checkpointers y <code>thread_id</code>", "Chat con memoria por usuario"] },
+  { n: 5,  part: 1, status: "todo", en: ["Multimodal messages (images, PDF)", "Receipt reader from an image"], es: ["Mensajes multimodales (imágenes, PDF)", "Lector de recibos desde imagen"] },
+  { n: 6,  part: 1, status: "todo", capstone: true, en: ["Capstone: Personal chef", "Agent that plans recipes from what's in your fridge"], es: ["Proyecto integrador: Chef personal", "Agente que planifica recetas con lo que hay en la nevera"] },
+  { n: 7,  part: 2, status: "todo", en: ["MCP: connecting external tools", "Agent that uses an MCP server"], es: ["MCP: conectar herramientas externas", "Agente que usa un servidor MCP"] },
+  { n: 8,  part: 2, status: "todo", en: ["Agent context and state (<code>context_schema</code>, custom state)", "Agent that knows the user"], es: ["Contexto y estado del agente (<code>context_schema</code>, estado custom)", "Agente que conoce al usuario"] },
+  { n: 9,  part: 2, status: "todo", capstone: true, en: ["Multi-agent systems (subagents as tools, handoffs)", "Multi-agent wedding planner"], es: ["Sistemas multiagente (subagentes como herramientas, handoffs)", "Organizador de bodas multiagente"] },
+  { n: 10, part: 3, status: "todo", en: ["Middleware: what it is and how to write your own", "Logging and limits middleware"], es: ["Middleware: qué es y cómo escribir el tuyo", "Middleware de logging y límites"] },
+  { n: 11, part: 3, status: "todo", en: ["Long conversations (summarization, trimming)", "—"], es: ["Conversaciones largas (resumen, recorte de mensajes)", "—"] },
+  { n: 12, part: 3, status: "todo", en: ["Human-in-the-loop (interrupts and approvals)", "—"], es: ["Human-in-the-loop (interrupciones y aprobaciones)", "—"] },
+  { n: 13, part: 3, status: "todo", capstone: true, en: ["Dynamic agents (model / prompt / tools by context)", "Email assistant with human approval"], es: ["Agentes dinámicos (modelo/prompt/herramientas según contexto)", "Asistente de email con aprobación humana"] },
+  { n: 14, part: 4, status: "todo", en: ["Graphs: state, nodes, edges, router", "Ticket classifier"], es: ["Grafos: estado, nodos, aristas, router", "Clasificador de tickets"] },
+  { n: 15, part: 4, status: "todo", en: ["State and reducers, multiple schemas", "—"], es: ["Estado y reducers, múltiples esquemas", "—"] },
+  { n: 16, part: 4, status: "todo", en: ["Streaming, breakpoints, editing state, time travel", "—"], es: ["Streaming, breakpoints, editar estado, time travel", "—"] },
+  { n: 17, part: 4, status: "todo", capstone: true, en: ["Parallelism, subgraphs, map-reduce", "Research assistant"], es: ["Paralelismo, subgrafos, map-reduce", "Asistente de investigación"] },
+  { n: 18, part: 4, status: "todo", en: ["Long-term memory with <code>Store</code>", "Agent that remembers preferences"], es: ["Memoria de largo plazo con <code>Store</code>", "Agente que recuerda preferencias"] },
+  { n: 19, part: 5, status: "todo", en: ["Observability: traces and Studio", "Debug the chapter 13 agent"], es: ["Observabilidad: trazas y Studio", "Depurar el agente del cap. 13"] },
+  { n: 20, part: 5, status: "todo", en: ["Evaluation: datasets, experiments, evaluators", "An eval suite for your agent"], es: ["Evaluación: datasets, experimentos, evaluadores", "Suite de evals para tu agente"] },
+  { n: 21, part: 5, status: "todo", capstone: true, en: ["Deep Agents: planning, filesystem, subagents", "Long-running sales assistant"], es: ["Deep Agents: planificación, filesystem, subagentes", "Asistente de ventas de larga duración"] },
+  { n: 22, part: 5, status: "todo", en: ["Deployment (Agent Server)", "Deploy one of your agents"], es: ["Despliegue (Agent Server)", "Desplegar uno de tus agentes"] },
+];
+
+const PARTS = {
+  1: { en: ["Part I — LangChain: the agent", "≈ Introduction to LangChain – Python"], es: ["Parte I — LangChain: el agente", "≈ Introduction to LangChain – Python"] },
+  2: { en: ["Part II — Advanced agents", ""], es: ["Parte II — Agentes avanzados", ""] },
+  3: { en: ["Part III — Production-ready agents", ""], es: ["Parte III — Agentes listos para producción", ""] },
+  4: { en: ["Part IV — LangGraph: full control", "≈ Introduction to LangGraph – Python"], es: ["Parte IV — LangGraph: control total", "≈ Introduction to LangGraph – Python"] },
+  5: { en: ["Part V — LangSmith and Deep Agents", ""], es: ["Parte V — LangSmith y Deep Agents", ""] },
+};
+
+const PIECES = {
+  deepagents: { chapters: [21],
+    en: ["Deep Agents", "A <b>harness</b> for long-running agents: they plan with a to-do list, read and write files, and delegate to subagents. Built on top of <code>langchain</code> + LangGraph.", "Complex, multi-step tasks that take minutes, not seconds."],
+    es: ["Deep Agents", "Un <b>arnés</b> para agentes de larga duración: planifican con una lista de tareas, leen y escriben archivos y delegan en subagentes. Se construye sobre <code>langchain</code> + LangGraph.", "Tareas complejas, de muchos pasos, que duran minutos y no segundos."] },
+  langchain: { chapters: [1,2,3,4,5,6,7,8,9,10,11,12,13],
+    en: ["langchain", "The high-level framework and your <b>entry point</b>: <code>init_chat_model</code>, messages, <code>@tool</code> and <code>create_agent</code>, plus middleware.", "Almost always. Parts I–III of the book live here."],
+    es: ["langchain", "El framework de alto nivel y tu <b>punto de entrada</b>: <code>init_chat_model</code>, mensajes, <code>@tool</code> y <code>create_agent</code>, además del middleware.", "Casi siempre. Las Partes I–III del libro viven aquí."] },
+  langgraph: { chapters: [14,15,16,17,18],
+    en: ["LangGraph", "The low-level <b>runtime</b> that orchestrates agents as stateful graphs (nodes, edges, checkpoints). <code>create_agent</code> already runs on it.", "When you need fine-grained control over the flow (Part IV)."],
+    es: ["LangGraph", "El <b>motor</b> de bajo nivel que orquesta agentes como grafos con estado (nodos, aristas, checkpoints). <code>create_agent</code> ya corre sobre él.", "Cuando necesitas control fino del flujo (Parte IV)."] },
+  core: { chapters: [1],
+    en: ["langchain-core", "The base abstractions everything else shares: messages, runnables (<code>invoke</code> / <code>stream</code> / <code>batch</code>) and tools.", "Indirectly — <code>langchain</code> re-exports what you need."],
+    es: ["langchain-core", "Las abstracciones base que comparte todo lo demás: mensajes, runnables (<code>invoke</code> / <code>stream</code> / <code>batch</code>) y herramientas.", "Indirectamente: <code>langchain</code> reexporta lo que necesitas."] },
+  integrations: { chapters: [0,1],
+    en: ["Integration packages", "One package per provider: <code>langchain-openai</code>, <code>langchain-openrouter</code>, <code>langchain-anthropic</code>… This book uses <code>-openai</code> (pointed at LM Studio) and <code>-openrouter</code> (free models).", "To connect to each model provider. <code>init_chat_model</code> picks the right one for you."],
+    es: ["Paquetes de integración", "Un paquete por proveedor: <code>langchain-openai</code>, <code>langchain-openrouter</code>, <code>langchain-anthropic</code>… El libro usa <code>-openai</code> (apuntando a LM Studio) y <code>-openrouter</code> (modelos gratis).", "Para conectar con cada proveedor. <code>init_chat_model</code> elige el adecuado por ti."] },
+  langsmith: { chapters: [19,20,22],
+    en: ["LangSmith", "The platform for <b>observability, evaluation and deployment</b>. It sits beside every other layer: it traces whatever runs.", "To debug, measure and ship (Part V)."],
+    es: ["LangSmith", "La plataforma de <b>observabilidad, evaluación y despliegue</b>. Está al lado de todas las demás capas: traza todo lo que se ejecuta.", "Para depurar, medir y desplegar (Parte V)."] },
+};
+
+const PROFILES = {
+  lmstudio: {
+    code: `<span class="c"># .env</span>
+PROFILE=lmstudio
+LMSTUDIO_MODEL=google/gemma-4-12b
+
+<span class="c">CODE_COMMENT</span>
+<span class="f">init_chat_model</span>(
+    <span class="s">"google/gemma-4-12b"</span>,
+    model_provider=<span class="s">"openai"</span>,
+    base_url=<span class="s">"http://localhost:1234/v1"</span>,
+    api_key=<span class="s">"lm-studio"</span>,
+)`,
+    en: ["LM Studio — local", ["Runs on your Mac (Apple Silicon, MLX). No internet needed.", "No rate limits: ideal for iterating on exercises.", "Uses the <b>OpenAI-compatible API</b>, so no special package.", "Smaller models: less reliable at tools and structured output."]],
+    es: ["LM Studio — local", ["Corre en tu Mac (Apple Silicon, MLX). Sin internet.", "Sin límites de uso: ideal para iterar en los ejercicios.", "Usa la <b>API compatible con OpenAI</b>, sin paquete especial.", "Modelos más pequeños: menos fiables con herramientas y salida estructurada."]],
+  },
+  openrouter: {
+    code: `<span class="c"># .env</span>
+PROFILE=openrouter
+OPENROUTER_MODEL=z-ai/glm-5.3:free
+OPENROUTER_API_KEY=sk-or-v1-...
+
+<span class="c">CODE_COMMENT</span>
+<span class="f">init_chat_model</span>(
+    <span class="s">"z-ai/glm-5.3:free"</span>,
+    model_provider=<span class="s">"openrouter"</span>,
+    max_retries=4,
+)`,
+    en: ["OpenRouter — remote, free", ["Large models with the <code>:free</code> suffix, at no cost.", "Dedicated package: <code>langchain-openrouter</code>.", "Per-minute and daily limits: a <code>429</code> means wait a bit.", "Free providers may train on your prompts — no personal data."]],
+    es: ["OpenRouter — remoto, gratis", ["Modelos grandes con sufijo <code>:free</code>, sin coste.", "Paquete dedicado: <code>langchain-openrouter</code>.", "Límites por minuto y diarios: un <code>429</code> significa esperar un poco.", "Los proveedores gratis pueden entrenar con tus prompts: nada de datos personales."]],
+  },
+};
+
+const SCRIPT = {
+  en: { system: "You are a friendly assistant.", turns: [
+    ["Hi, I'm Ana.", "Hi Ana! How can I help?", "Hi! How can I help?"],
+    ["What's my name?", "Your name is Ana.", "I don't know your name — you haven't told me."],
+    ["Translate 'good morning' into Spanish.", "Buenos días.", "Buenos días."],
+    ["And into French?", "Bonjour.", "Sorry, what would you like me to translate?"],
+    ["Thanks!", "You're welcome, Ana!", "You're welcome!"],
+    ["Summarize our chat in one line.", "Ana introduced herself and asked for two translations.", "We haven't talked about anything yet."],
+  ]},
+  es: { system: "Eres un asistente amable.", turns: [
+    ["Hola, me llamo Ana.", "¡Hola, Ana! ¿En qué te ayudo?", "¡Hola! ¿En qué te ayudo?"],
+    ["¿Cómo me llamo?", "Te llamas Ana.", "No sé cómo te llamas: no me lo has dicho."],
+    ["Traduce 'buenos días' al inglés.", "Good morning.", "Good morning."],
+    ["¿Y al francés?", "Bonjour.", "Perdona, ¿qué quieres que traduzca?"],
+    ["¡Gracias!", "¡De nada, Ana!", "¡De nada!"],
+    ["Resume la charla en una línea.", "Ana se presentó y pidió dos traducciones.", "Todavía no hemos hablado de nada."],
+  ]},
+};
+
+const STREAM_TEXT = {
+  en: "The sky looks blue because air scatters short (blue) wavelengths of sunlight much more than long (red) ones.",
+  es: "El cielo se ve azul porque el aire dispersa mucho más las longitudes de onda cortas (azules) de la luz solar que las largas (rojas).",
+};
+const BATCH_Q = {
+  en: ["Capital of France", "Capital of Japan", "Capital of Peru", "Capital of Kenya", "Capital of Canada"],
+  es: ["Capital de Francia", "Capital de Japón", "Capital de Perú", "Capital de Kenia", "Capital de Canadá"],
+};
+const BATCH_A = ["Paris", "Tokyo", "Lima", "Nairobi", "Ottawa"];
+
+const CYCLE = [
+  { icon: "📖", cmd: "chapters/NN-topic/README.md",
+    en: ["Read", "Read the chapter's README: short theory and annotated code."], es: ["Lee", "Lee el README del capítulo: teoría corta y código explicado."] },
+  { icon: "▶️", cmd: "uv run chapters/01-models-and-messages/examples/01_hello_model.py\nPROFILE=openrouter uv run chapters/01-models-and-messages/examples/01_hello_model.py",
+    en: ["Run", "Run the examples while you read, with either engine."], es: ["Ejecuta", "Ejecuta los ejemplos mientras lees, con cualquiera de los dos motores."] },
+  { icon: "✍️", cmd: "chapters/NN-topic/exercise/TASK.md   # the task\nchapters/NN-topic/exercise/*.py          # fill in the TODOs",
+    en: ["Solve", "Fill in the <code>TODO</code>s of the exercise template. You write the code."], es: ["Resuelve", "Rellena los <code>TODO</code> de la plantilla del ejercicio. El código lo escribes tú."] },
+  { icon: "✅", cmd: "uv run pytest chapters/01-models-and-messages/exercise -v",
+    en: ["Test", "The tests use <code>GenericFakeChatModel</code>: no real calls, no tokens spent."], es: ["Valida", "Los tests usan <code>GenericFakeChatModel</code>: sin llamadas reales, sin gastar tokens."] },
+  { icon: "🔍", cmd: "> \"review the chapter 1 exercise\"\n# → chapters/NN-topic/exercise/REVIEW.md",
+    en: ["Review", "Ask Claude for a review: correctness, idiomatic current API and design. Notes land in <code>REVIEW.md</code>."], es: ["Revisa", "Pide a Claude una revisión: corrección, API vigente e idiomática y diseño. Las notas quedan en <code>REVIEW.md</code>."] },
+];
+
+const QUIZ = {
+  en: [
+    ["On turn 3 of a chat you send only <code>[SystemMessage, HumanMessage₃]</code>. What happens?", "The model only sees those two messages: for it, turns 1 and 2 never happened. It can't answer anything that depends on them (try the switch in section 03)."],
+    ["Why does a long chat cost more and more, even if the user's messages are short?", "Every turn resends the <b>whole</b> history, so input tokens grow with each turn — the total for a conversation grows roughly quadratically."],
+    ["How does the sum of all <code>stream</code> chunks differ from the result of <code>invoke</code>?", "It's equivalent: <code>AIMessageChunk</code>s add up with <code>+</code> into a full message. One caveat: some servers don't send <code>usage_metadata</code> when streaming."],
+    ["You have 200 reviews to classify. <code>invoke</code> in a loop, <code>stream</code> or <code>batch</code>?", "<code>batch</code>: independent inputs, sent in parallel, answers returned in the same order. Cap <code>max_concurrency</code> to respect rate limits (keep it low on free models)."],
+    ["Why put an <code>AIMessage</code> you wrote yourself in the message list?", "To show the model the pattern you want by example — <i>few-shot prompting</i>. For the model, a message in the list is something that happened."],
+  ],
+  es: [
+    ["En el turno 3 de un chat envías solo <code>[SystemMessage, HumanMessage₃]</code>. ¿Qué pasa?", "El modelo solo ve esos dos mensajes: para él, los turnos 1 y 2 nunca ocurrieron. No podrá responder nada que dependa de ellos (prueba el interruptor de la sección 03)."],
+    ["¿Por qué un chat largo cuesta cada vez más, aunque los mensajes del usuario sean cortos?", "Cada turno reenvía <b>todo</b> el historial, así que los tokens de entrada crecen en cada turno: el total de la conversación crece de forma aproximadamente cuadrática."],
+    ["¿En qué se diferencia la suma de los chunks de <code>stream</code> del resultado de <code>invoke</code>?", "Es equivalente: los <code>AIMessageChunk</code> se suman con <code>+</code> y dan un mensaje completo. Ojo: algunos servidores no envían <code>usage_metadata</code> en streaming."],
+    ["Tienes 200 reseñas que clasificar. ¿<code>invoke</code> en un bucle, <code>stream</code> o <code>batch</code>?", "<code>batch</code>: entradas independientes, enviadas en paralelo, respuestas en el mismo orden. Limita <code>max_concurrency</code> para respetar los límites (bajo en modelos gratis)."],
+    ["¿Para qué meter en la lista un <code>AIMessage</code> que escribiste tú?", "Para enseñar al modelo el patrón que quieres con ejemplos: <i>few-shot prompting</i>. Para el modelo, un mensaje de la lista es algo que ocurrió."],
+  ],
+};
+
+const I18N = {
+  en: {
+    "brand.by": "by building",
+    "nav.map": "Map", "nav.engines": "Engines", "nav.memory": "Memory", "nav.calls": "invoke · stream · batch", "nav.cycle": "How it works", "nav.roadmap": "Roadmap", "nav.quiz": "Quiz",
+    "hero.kicker": "Interactive guide · Python · LangChain 1.x",
+    "hero.title": "Learn LangChain by building",
+    "hero.lead": "A hands-on book to learn the LangChain ecosystem — LangChain, LangGraph, LangSmith and Deep Agents — one chapter and one project at a time, using the current API and only <b>free</b> models.",
+    "hero.start": "Start exploring ↓", "hero.repo": "Read the book on GitHub",
+    "hero.statDone": "chapters written", "hero.statParts": "parts", "hero.statCost": "model cost", "hero.statEngines": "interchangeable engines",
+    "map.title": "The ecosystem map",
+    "map.lead": "“LangChain” today is a family of pieces stacked on each other. Click a piece to see what it is and when you'll use it.",
+    "map.short.deepagents": "harness for long-running agents", "map.short.langchain": "create_agent, models, tools", "map.short.langgraph": "stateful graph runtime", "map.short.core": "messages, runnables, tools", "map.short.more": "providers", "map.short.langsmith": "observe · evaluate · deploy",
+    "map.when": "When you use it", "map.chapters": "Chapters", "map.pick": "← Click any piece of the stack.",
+    "map.legacy": "⚠️ <b>Coming from old tutorials?</b> <code>LLMChain</code>, <code>ConversationChain</code>, <code>initialize_agent</code>, <code>AgentExecutor</code> and <code>from langchain.schema import …</code> belong to the 0.x era. In LangChain 1.x they are not the way.",
+    "eng.title": "One code, two free engines",
+    "eng.lead": "Every chapter creates its model with <code>create_model()</code>. Flip the profile and watch which path the call takes — the chapter code stays the same.",
+    "eng.hint": "Switching is one variable: PROFILE",
+    "eng.node.code": "Your code", "eng.node.factory": "universal factory", "eng.node.mac": "localhost:1234 · your Mac",
+    "eng.note": "💡 Iterate with LM Studio (no limits), validate with OpenRouter. If a small local model fails at tools or structured output, it's usually the model, not your code.",
+    "mem.title": "The model has no memory",
+    "mem.lead": "The most important idea of chapter 1: every <code>invoke</code> is independent. The “memory” of a chat is simply that <b>you</b> resend the whole conversation each turn. Step through a chat and watch the input tokens grow.",
+    "mem.next": "Next turn →", "mem.reset": "Reset", "mem.toggle": "Resend history",
+    "mem.sent": "Messages sent to the model on this turn",
+    "mem.chartTitle": "Input tokens per turn (illustrative estimate)",
+    "mem.table": "Show as a table", "mem.turn": "Turn", "mem.tokens": "Input tokens",
+    "mem.start": "Press <b>Next turn</b> to start the chat.",
+    "mem.done": "End of the demo — press Reset and try with the switch off.",
+    "mem.reply": "Model replies:",
+    "mem.note": "Turn the switch off and replay: the input stays cheap, but the model forgets Ana on turn 2. In chapter 4 LangChain handles this for you with <i>checkpointers</i>; in the chapter 1 exercise you do it by hand.",
+    "calls.title": "invoke · stream · batch",
+    "calls.lead": "The common interface of almost everything in LangChain: models, agents and graphs are all called the same way. Run each one and feel the difference.",
+    "calls.invoke": "Waits for the whole answer, returns one <code>AIMessage</code>.",
+    "calls.stream": "Yields <code>AIMessageChunk</code>s as they are generated. Chunks add up with <code>+</code>.",
+    "calls.batch": "Sends independent inputs in parallel; answers come back <b>in order</b>.",
+    "calls.run": "Run ▶", "calls.waiting": "waiting for the full response…", "calls.time": "Done in",
+    "calls.note": "Locally, LM Studio serves requests with a single loaded model, so parallelism gains little. On free OpenRouter, too much concurrency triggers <code>429</code> errors. Keep <code>max_concurrency</code> low.",
+    "cycle.title": "How each chapter works",
+    "cycle.lead": "Every chapter has the same shape and the same five-step loop. Click a step to see the command.",
+    "road.title": "Roadmap",
+    "road.lead": "Following the order of the <a href='https://academy.langchain.com/' target='_blank' rel='noopener'>LangChain Academy</a> courses. Each chapter ends with a project you build yourself.",
+    "road.done": "done", "road.wip": "in progress", "road.todo": "planned", "road.capstone": "project", "road.open": "Open chapter →",
+    "quiz.title": "Check yourself — chapter 1",
+    "quiz.lead": "Answer without looking, then reveal.",
+    "quiz.show": "Show answer", "quiz.hide": "Hide answer",
+    "footer": "Learn LangChain by building · content in Spanish, this guide in English & Spanish · code verified against the current official docs.",
+  },
+  es: {
+    "brand.by": "construyendo",
+    "nav.map": "Mapa", "nav.engines": "Motores", "nav.memory": "Memoria", "nav.calls": "invoke · stream · batch", "nav.cycle": "Cómo funciona", "nav.roadmap": "Temario", "nav.quiz": "Autoevaluación",
+    "hero.kicker": "Guía interactiva · Python · LangChain 1.x",
+    "hero.title": "Aprende LangChain construyendo",
+    "hero.lead": "Un libro práctico para aprender el ecosistema LangChain — LangChain, LangGraph, LangSmith y Deep Agents — capítulo a capítulo y proyecto a proyecto, con la API vigente y solo modelos <b>gratuitos</b>.",
+    "hero.start": "Empieza a explorar ↓", "hero.repo": "Lee el libro en GitHub",
+    "hero.statDone": "capítulos escritos", "hero.statParts": "partes", "hero.statCost": "coste en modelos", "hero.statEngines": "motores intercambiables",
+    "map.title": "El mapa del ecosistema",
+    "map.lead": "“LangChain” hoy es una familia de piezas apiladas. Haz clic en una pieza para ver qué es y cuándo la usarás.",
+    "map.short.deepagents": "arnés para agentes de larga duración", "map.short.langchain": "create_agent, modelos, herramientas", "map.short.langgraph": "motor de grafos con estado", "map.short.core": "mensajes, runnables, herramientas", "map.short.more": "proveedores", "map.short.langsmith": "observar · evaluar · desplegar",
+    "map.when": "Cuándo la usas", "map.chapters": "Capítulos", "map.pick": "← Haz clic en cualquier pieza.",
+    "map.legacy": "⚠️ <b>¿Vienes de tutoriales antiguos?</b> <code>LLMChain</code>, <code>ConversationChain</code>, <code>initialize_agent</code>, <code>AgentExecutor</code> y <code>from langchain.schema import …</code> son de la era 0.x. En LangChain 1.x ya no son el camino.",
+    "eng.title": "Un código, dos motores gratis",
+    "eng.lead": "Cada capítulo crea su modelo con <code>create_model()</code>. Cambia el perfil y mira qué camino toma la llamada: el código del capítulo no cambia.",
+    "eng.hint": "Cambiar es una variable: PROFILE",
+    "eng.node.code": "Tu código", "eng.node.factory": "fábrica universal", "eng.node.mac": "localhost:1234 · tu Mac",
+    "eng.note": "💡 Itera con LM Studio (sin límites) y valida con OpenRouter. Si un modelo local pequeño falla con herramientas o salida estructurada, suele ser el modelo, no tu código.",
+    "mem.title": "El modelo no tiene memoria",
+    "mem.lead": "La idea más importante del capítulo 1: cada <code>invoke</code> es independiente. La “memoria” de un chat es simplemente que <b>tú</b> reenvías toda la conversación en cada turno. Avanza turno a turno y mira crecer los tokens de entrada.",
+    "mem.next": "Siguiente turno →", "mem.reset": "Reiniciar", "mem.toggle": "Reenviar historial",
+    "mem.sent": "Mensajes enviados al modelo en este turno",
+    "mem.chartTitle": "Tokens de entrada por turno (estimación ilustrativa)",
+    "mem.table": "Ver como tabla", "mem.turn": "Turno", "mem.tokens": "Tokens de entrada",
+    "mem.start": "Pulsa <b>Siguiente turno</b> para empezar el chat.",
+    "mem.done": "Fin de la demo: pulsa Reiniciar y prueba con el interruptor apagado.",
+    "mem.reply": "El modelo responde:",
+    "mem.note": "Apaga el interruptor y repite: la entrada sale barata, pero el modelo olvida a Ana en el turno 2. En el capítulo 4 LangChain lo gestiona por ti con <i>checkpointers</i>; en el ejercicio del capítulo 1 lo haces a mano.",
+    "calls.title": "invoke · stream · batch",
+    "calls.lead": "La interfaz común de casi todo en LangChain: modelos, agentes y grafos se llaman igual. Ejecuta cada uno y siente la diferencia.",
+    "calls.invoke": "Espera a la respuesta completa y devuelve un <code>AIMessage</code>.",
+    "calls.stream": "Entrega <code>AIMessageChunk</code> a medida que se generan. Los chunks se suman con <code>+</code>.",
+    "calls.batch": "Envía entradas independientes en paralelo; las respuestas vuelven <b>en orden</b>.",
+    "calls.run": "Ejecutar ▶", "calls.waiting": "esperando la respuesta completa…", "calls.time": "Terminado en",
+    "calls.note": "En local, LM Studio atiende con un único modelo cargado, así que el paralelismo gana poco. En OpenRouter gratis, demasiada concurrencia provoca errores <code>429</code>. Mantén <code>max_concurrency</code> bajo.",
+    "cycle.title": "Cómo funciona cada capítulo",
+    "cycle.lead": "Todos los capítulos tienen la misma forma y el mismo ciclo de cinco pasos. Haz clic en un paso para ver el comando.",
+    "road.title": "Temario",
+    "road.lead": "Sigue el orden de los cursos de <a href='https://academy.langchain.com/' target='_blank' rel='noopener'>LangChain Academy</a>. Cada capítulo termina con un proyecto que construyes tú.",
+    "road.done": "escrito", "road.wip": "en curso", "road.todo": "pendiente", "road.capstone": "proyecto", "road.open": "Abrir capítulo →",
+    "quiz.title": "Autoevaluación — capítulo 1",
+    "quiz.lead": "Responde sin mirar y luego descubre la respuesta.",
+    "quiz.show": "Ver respuesta", "quiz.hide": "Ocultar respuesta",
+    "footer": "Aprende LangChain construyendo · contenido en español, esta guía en inglés y español · código contrastado con la documentación oficial vigente.",
+  },
+};
+
+/* ------------------------------------------------------------------
+   Repo links: on GitHub Pages (user.github.io/repo) link to the files
+   on github.com; opened locally, link relative to the repo folder.
+------------------------------------------------------------------- */
+const REPO_BASE = (() => {
+  const h = location.hostname;
+  if (h.endsWith(".github.io")) {
+    const user = h.split(".")[0];
+    const repo = location.pathname.split("/").filter(Boolean)[0] || `${user}.github.io`;
+    return `https://github.com/${user}/${repo}/blob/main/`;
+  }
+  return "../";
+})();
+
+/* ------------------------------------------------------------------ */
+let lang = "en";
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const t = k => I18N[lang][k] ?? I18N.en[k] ?? k;
+
+function setLang(l) {
+  lang = l === "es" ? "es" : "en";
+  document.documentElement.lang = lang;
+  try { localStorage.setItem("lang", lang); } catch {}
+  const url = new URL(location); url.searchParams.set("lang", lang); history.replaceState(null, "", url);
+  $$("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  $$("[data-i18n]").forEach(el => { el.innerHTML = t(el.dataset.i18n); });
+  document.title = lang === "es" ? "Aprende LangChain construyendo — Guía interactiva" : "Learn LangChain by building — Interactive guide";
+  $("#repoLink").href = REPO_BASE + (lang === "es" ? "README.es.md" : "README.md");
+  renderPiece(currentPiece); renderProfile(currentProfile); renderMemory();
+  renderCycle(); renderRoadmap(); renderQuiz(); resetCalls();
+}
+
+/* theme */
+function setTheme(th) {
+  document.documentElement.dataset.theme = th;
+  try { localStorage.setItem("theme", th); } catch {}
+}
+$("#themeBtn").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+
+/* stats */
+function renderStats() {
+  const done = CHAPTERS.filter(c => c.status === "done").length;
+  $("#statDone").textContent = `${done} / ${CHAPTERS.length}`;
+  $("#progressBar").style.width = `${(done / CHAPTERS.length) * 100}%`;
+}
+
+/* 1. map */
+let currentPiece = "langchain";
+function renderPiece(key) {
+  currentPiece = key;
+  $$(".piece").forEach(p => p.classList.toggle("active", p.dataset.piece === key));
+  const box = $("#ecoDetail");
+  if (!key) { box.innerHTML = `<p class="muted">${t("map.pick")}</p>`; return; }
+  const p = PIECES[key], [name, what, when] = p[lang];
+  box.innerHTML = `<h3>${name}</h3><p style="margin:4px 0 10px">${what}</p>
+    <div class="muted"><b>${t("map.when")}:</b> ${when}</div>
+    <div class="chips"><span class="chip">${t("map.chapters")}</span>${p.chapters.map(n => `<span class="chip">${n}</span>`).join("")}</div>`;
+}
+$$(".piece").forEach(b => b.onclick = () => renderPiece(b.dataset.piece));
+
+/* 2. engines */
+let currentProfile = "lmstudio";
+function renderProfile(p) {
+  currentProfile = p;
+  const on = p === "lmstudio" ? "lm" : "or", off = on === "lm" ? "or" : "lm";
+  $$("[data-profile]").forEach(b => b.setAttribute("aria-pressed", b.dataset.profile === p));
+  $$(`.flow .${on}`).forEach(el => { el.classList.add("on"); el.classList.remove("off"); });
+  $$(`.flow .${off}`).forEach(el => { el.classList.add("off"); el.classList.remove("on"); });
+  $("#flowPerfil").textContent = `PROFILE=${p}`;
+  const d = PROFILES[p], [name, pros] = d[lang];
+  $("#engCode").innerHTML = d.code.replace("CODE_COMMENT", lang === "es" ? "# lo que ejecuta create_model()" : "# what create_model() runs");
+  $("#engName").textContent = name;
+  $("#engPros").innerHTML = pros.map(x => `<li>${x}</li>`).join("");
+}
+$$("[data-profile]").forEach(b => b.onclick = () => renderProfile(b.dataset.profile));
+
+/* 3. memory */
+let memTurn = 0, memHistory = true, memLog = [];   // memLog: input tokens per turn
+const estTokens = s => Math.ceil(s.length / 4) + 4;  // rough: ~4 chars per token + role overhead
+function renderMemory() {
+  const S = SCRIPT[lang];
+  const box = $("#memMsgs");
+  const rows = [];
+  const sys = { role: "system", cls: "sys", text: S.system };
+  if (memTurn === 0) {
+    box.innerHTML = msgHTML(sys, true);
+    $("#memAnswer").innerHTML = t("mem.start");
+  } else {
+    rows.push([sys, true]);
+    for (let i = 0; i < memTurn; i++) {
+      const [h, aMem, aNo] = S.turns[i];
+      const isLast = i === memTurn - 1;
+      const sent = memHistory || isLast;
+      rows.push([{ role: "human", cls: "human", text: h }, sent]);
+      if (!isLast) rows.push([{ role: "ai", cls: "ai", text: memHistory ? aMem : aNo }, sent]);
+    }
+    box.innerHTML = rows.map(([m, sent]) => msgHTML(m, sent)).join("");
+    const [, aMem, aNo] = S.turns[memTurn - 1];
+    $("#memAnswer").innerHTML = `${t("mem.reply")} <b>“${memHistory ? aMem : aNo}”</b>` +
+      (memTurn === S.turns.length ? `<br><span class="muted">${t("mem.done")}</span>` : "");
+  }
+  $("#memNext").disabled = memTurn >= S.turns.length;
+  renderChart();
+}
+function msgHTML(m, sent) {
+  return `<div class="msg ${m.cls}${sent ? "" : " dropped"}"><span class="role">${m.role}</span><span>${m.text}</span><span class="tok">~${estTokens(m.text)} tok</span></div>`;
+}
+function computeInput(turn, withHistory) {
+  const S = SCRIPT[lang];
+  let total = estTokens(S.system);
+  for (let i = 0; i < turn; i++) {
+    const [h, aMem, aNo] = S.turns[i];
+    const isLast = i === turn - 1;
+    if (withHistory || isLast) total += estTokens(h);
+    if (withHistory && !isLast) total += estTokens(aMem);
+  }
+  return total;
+}
+function renderChart() {
+  const svg = $("#memChart");
+  const N = SCRIPT[lang].turns.length;
+  const data = memLog.map((v, i) => ({ turn: i + 1, v }));
+  const W = 520, H = 300, m = { l: 44, r: 12, t: 14, b: 40 };
+  const maxV = Math.max(80, computeInput(N, true));
+  const step = maxV > 150 ? 50 : 20;
+  const yMax = Math.ceil(maxV / step) * step;
+  const x = i => m.l + (i + 0.5) * ((W - m.l - m.r) / N);
+  const bw = Math.min(40, (W - m.l - m.r) / N - 14);
+  const y = v => H - m.b - (v / yMax) * (H - m.t - m.b);
+  let s = "";
+  for (let g = 0; g <= yMax; g += step) {
+    s += `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${y(g)}" y2="${y(g)}"/>`;
+    s += `<text x="${m.l - 8}" y="${y(g) + 4}" text-anchor="end">${g}</text>`;
+  }
+  for (let i = 0; i < N; i++) s += `<text x="${x(i)}" y="${H - m.b + 18}" text-anchor="middle">${i + 1}</text>`;
+  s += `<text x="${(W + m.l) / 2}" y="${H - 4}" text-anchor="middle">${t("mem.turn")}</text>`;
+  data.forEach((d, i) => {
+    const x0 = x(i) - bw / 2, y0 = y(d.v), y1 = y(0), r = Math.min(4, y1 - y0);
+    s += `<rect class="hit" data-i="${i}" x="${x(i) - (W - m.l - m.r) / N / 2}" y="${m.t}" width="${(W - m.l - m.r) / N}" height="${H - m.t - m.b}"/>`;
+    s += `<path class="bar" d="M${x0} ${y1} V${y0 + r} Q${x0} ${y0} ${x0 + r} ${y0} H${x0 + bw - r} Q${x0 + bw} ${y0} ${x0 + bw} ${y0 + r} V${y1} Z"/>`;
+  });
+  if (data.length) {
+    const last = data[data.length - 1];
+    s += `<text x="${x(data.length - 1)}" y="${y(last.v) - 6}" text-anchor="middle" style="fill:var(--text);font-weight:600">${last.v}</text>`;
+  }
+  svg.innerHTML = s;
+  const tip = $("#memTip"), wrap = $("#memChartWrap");
+  $$(".hit", svg).forEach(h => {
+    h.onmousemove = e => {
+      const d = data[+h.dataset.i], r = wrap.getBoundingClientRect();
+      tip.innerHTML = `${t("mem.turn")} ${d.turn}: <b>~${d.v}</b> ${t("mem.tokens").toLowerCase()}`;
+      tip.style.left = `${e.clientX - r.left}px`; tip.style.top = `${e.clientY - r.top}px`; tip.style.opacity = 1;
+    };
+    h.onmouseleave = () => { tip.style.opacity = 0; };
+  });
+  $("#memTable").innerHTML = `<tr><th>${t("mem.turn")}</th><th>${t("mem.tokens")}</th></tr>` +
+    data.map(d => `<tr><td>${d.turn}</td><td>~${d.v}</td></tr>`).join("");
+}
+$("#memNext").onclick = () => {
+  if (memTurn >= SCRIPT[lang].turns.length) return;
+  memTurn++;
+  memLog.push(computeInput(memTurn, memHistory));
+  renderMemory();
+};
+$("#memReset").onclick = () => { memTurn = 0; memLog = []; renderMemory(); };
+$("#memHistory").onchange = e => { memHistory = e.target.checked; memTurn = 0; memLog = []; renderMemory(); };
+
+/* 4. calls */
+let callTimers = [];
+const sleep = ms => new Promise(r => callTimers.push(setTimeout(r, ms)));
+let runId = 0;
+function resetCalls() {
+  runId++; callTimers.forEach(clearTimeout); callTimers = [];
+  $("#scrInvoke").innerHTML = `<span class="dim">model.invoke("…")</span>`;
+  $("#scrStream").innerHTML = `<span class="dim">for chunk in model.stream("…"):</span>`;
+  renderLanes(); $("#batchTime").textContent = "";
+  $$("[data-run]").forEach(b => b.disabled = false);
+}
+function renderLanes() {
+  $("#lanes").innerHTML = BATCH_Q[lang].map((q, i) =>
+    `<div class="lane"><span>#${i + 1}</span><div class="track" title="${q}"><div class="fill" id="fill${i}"></div></div></div>`).join("");
+}
+async function runInvoke(id) {
+  const scr = $("#scrInvoke");
+  scr.innerHTML = `<span class="dim">model.invoke("…")\n⏳ ${t("calls.waiting")}</span>`;
+  await sleep(2200); if (id !== runId) return;
+  scr.innerHTML = `<span class="dim">model.invoke("…")</span>\n${STREAM_TEXT[lang]}`;
+}
+async function runStream(id) {
+  const scr = $("#scrStream");
+  const words = STREAM_TEXT[lang].split(/(\s+)/);
+  let out = "";
+  for (const w of words) {
+    await sleep(w.trim() ? 75 : 0); if (id !== runId) return;
+    out += w; scr.innerHTML = `<span class="dim">for chunk in model.stream("…"):</span>\n${out}<span class="cursor"></span>`;
+  }
+  scr.innerHTML = `<span class="dim">for chunk in model.stream("…"):</span>\n${out}`;
+}
+async function runBatch(id) {
+  renderLanes();
+  const conc = +$("#conc").value, n = BATCH_Q[lang].length;
+  const durs = [1500, 900, 1800, 1100, 1300];
+  const start = performance.now();
+  let next = 0;
+  const worker = async () => {
+    while (next < n) {
+      const i = next++, fill = $(`#fill${i}`);
+      fill.style.transition = `width ${durs[i]}ms linear`;
+      requestAnimationFrame(() => { fill.style.width = "100%"; });
+      await sleep(durs[i]); if (id !== runId) return;
+      fill.classList.add("done");
+      $(`#fill${i}`).parentElement.title = `${BATCH_Q[lang][i]} → ${BATCH_A[i]}`;
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(conc, n) }, worker));
+  if (id !== runId) return;
+  $("#batchTime").innerHTML = `${t("calls.time")} <b>${((performance.now() - start) / 1000).toFixed(1)} s</b> → [${BATCH_A.map(a => `"${a}"`).join(", ")}]`;
+}
+$("#conc").oninput = e => { $("#concVal").textContent = e.target.value; };
+$$("[data-run]").forEach(b => b.onclick = async () => {
+  const id = runId; b.disabled = true;
+  await ({ invoke: runInvoke, stream: runStream, batch: runBatch })[b.dataset.run](id);
+  if (id === runId) b.disabled = false;
+});
+
+/* 5. cycle */
+let currentStep = 0;
+function renderCycle() {
+  $("#cycleSteps").innerHTML = CYCLE.map((s, i) =>
+    `<button class="step${i === currentStep ? " active" : ""}" data-step="${i}"><span class="n">${i + 1}</span><b>${s.icon} ${s[lang][0]}</b></button>`).join("");
+  $$("[data-step]").forEach(b => b.onclick = () => { currentStep = +b.dataset.step; renderCycle(); });
+  const s = CYCLE[currentStep];
+  $("#cycleDetail").innerHTML = `<h3>${s.icon} ${s[lang][0]}</h3><p style="margin:4px 0">${s[lang][1]}</p><pre>${s.cmd}</pre>`;
+}
+
+/* 6. roadmap */
+function renderRoadmap() {
+  const box = $("#parts");
+  const open = new Set($$(".part[open]", box).map(d => d.dataset.part));
+  if (!box.children.length) open.add("1");
+  box.innerHTML = Object.entries(PARTS).map(([p, def]) => {
+    const chs = CHAPTERS.filter(c => c.part === +p);
+    const done = chs.filter(c => c.status === "done").length;
+    const [title, sub] = def[lang];
+    return `<details class="part card" data-part="${p}"${open.has(p) ? " open" : ""}>
+      <summary><div><h3>${title}</h3>${sub ? `<span class="muted">${sub}</span>` : ""}</div><span class="pp">${done} / ${chs.length} ✓</span></summary>
+      <div class="chapters">${chs.map(c => {
+        const [name, proj] = c[lang];
+        const link = c.dir ? ` · <a href="${REPO_BASE}chapters/${c.dir}/README.md">${t("road.open")}</a>` : "";
+        return `<div class="chapter"><span class="num">${String(c.n).padStart(2, "0")}</span>
+          <div><div>${name}${c.capstone ? `<span class="capstone">★ ${t("road.capstone")}</span>` : ""}</div><div class="proj">${proj}${link}</div></div>
+          <span class="status ${c.status}">${c.status === "done" ? "✓ " : ""}${t("road." + c.status)}</span></div>`;
+      }).join("")}</div></details>`;
+  }).join("");
+}
+
+/* 7. quiz */
+function renderQuiz() {
+  $("#quizList").innerHTML = QUIZ[lang].map(([q, a], i) =>
+    `<div class="q"><div><b>${i + 1}.</b> ${q}</div>
+     <button class="btn" style="margin-top:8px" data-q="${i}">${t("quiz.show")}</button>
+     <div class="a">${a}</div></div>`).join("");
+  $$("[data-q]").forEach(b => b.onclick = () => {
+    const q = b.closest(".q"); q.classList.toggle("open");
+    b.textContent = q.classList.contains("open") ? t("quiz.hide") : t("quiz.show");
+  });
+}
+
+/* init */
+(() => {
+  let th = null; try { th = localStorage.getItem("theme"); } catch {}
+  setTheme(th || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  const qp = new URLSearchParams(location.search).get("lang");
+  let saved = null; try { saved = localStorage.getItem("lang"); } catch {}
+  $$("[data-lang]").forEach(b => b.onclick = () => { memTurn = 0; memLog = []; setLang(b.dataset.lang); });
+  renderStats();
+  setLang(qp || saved || "en");
+})();
+</script>
+</body>
+</html>

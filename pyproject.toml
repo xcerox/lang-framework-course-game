@@ -1,0 +1,26 @@
+[project]
+name = "learn-langchain-by-building"
+version = "0.1.0"
+description = "Libro-guía práctico para aprender LangChain con Python"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.29.0",
+    "langchain[openai]>=1.7.1",
+    "langchain-openrouter>=0.3.1",
+    "python-dotenv>=1.2.4",
+]
+
+[project.scripts]
+check-connection = "book.connection:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.10.5,<0.11"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "book"
