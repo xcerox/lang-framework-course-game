@@ -1,14 +1,14 @@
 # Learn LangChain by building
 
-**English** · [Español](README.es.md) · 🌐 [Interactive guide](https://YOUR-USER.github.io/YOUR-REPO/) ([source](docs/index.html))
+**English** · [Español](README.es.md) · 🎮 [**Play the game**](https://xcerox.github.io/lang-framework-course-game/game.html) · 🌐 [Interactive guide](https://xcerox.github.io/lang-framework-course-game/)
 
 A hands-on book for learning the LangChain ecosystem **in Python** (LangChain, LangGraph,
 LangSmith and Deep Agents) with the current API (LangChain 1.x, LangGraph 1.x). It follows the
 order of the [LangChain Academy](https://academy.langchain.com/) courses. Every chapter ends
 with a project you build yourself, and every model it uses is **free**.
 
-> 📘 **The chapters are written in Spanish.** This README and the
-> [interactive guide](docs/index.html) are available in English and Spanish.
+> 📘 **The chapters are written in Spanish.** This README, the [game](https://xcerox.github.io/lang-framework-course-game/game.html) and the
+> [interactive guide](https://xcerox.github.io/lang-framework-course-game/) are available in English and Spanish.
 
 > Written against `langchain 1.7.1`, `langchain-core 1.9.6`, `langgraph 1.3.5`,
 > `langchain-openai 1.8.11` and `langchain-openrouter 0.3.1` (December 2026). Before it was
@@ -183,15 +183,39 @@ The roadmap is alive: it adapts to how each chapter goes.
 
 ---
 
+## Learn by playing
+
+**▶ [Play *Context Window* in your browser](https://xcerox.github.io/lang-framework-course-game/game.html)**. There is nothing to install.
+
+It is a short RPG that teaches chapter 1. Café Cloud opens in an hour and its assistant, Nimbo, is
+broken: it forgets what customers say, and it leaves people without an answer when there is a queue.
+
+- **Learn first.** Each member of the team teaches one idea with something to try: connecting a model,
+  `invoke`, messages and roles, why the model has no memory, `stream` and `batch`.
+- **Keep a notebook.** Every lesson becomes a page you can open at any time, even in the middle of a battle.
+- **Then face the bosses.** To beat **Amnesia** you choose which messages to send to the model. To beat
+  **Error 429** you tune `max_concurrency`.
+- **Write real code.** The practice PC has an editor and a console, with six practices guided step by
+  step. When something fails, you see the line and an explanation.
+
+| Key | What it does |
+|-----|--------------|
+| Arrows / WASD | Walk, or move between options |
+| Enter | Talk, choose |
+| N | Open or close the notebook |
+| Esc | Menu, or leave the code editor |
+| Ctrl+Enter | Run your code on the practice PC |
+
+The practice PC runs a simulator, not a real model: it understands the small part of Python these
+practices need, and makes no network calls. The game complements the
+[chapter 1 exercise](chapters/01-models-and-messages/exercise/TASK.md), it does not replace it.
+
 ## The interactive guide
 
-[`docs/index.html`](docs/index.html) is a single self-contained page (no dependencies, no build
-step) with an explorable ecosystem map, the two-engine switch, a token-growth simulator for chat
-history, live `invoke` / `stream` / `batch` demos, the roadmap and a self-check quiz. It is in
-English by default and switches to Spanish with one click (or `?lang=es`).
+**[Open the guide](https://xcerox.github.io/lang-framework-course-game/)**: an explorable ecosystem map, the two-engine switch, a token-growth
+simulator for chat history, live `invoke` / `stream` / `batch` demos, the roadmap and a self-check quiz.
 
-GitHub shows `.html` files as source code, so to see it as a page:
-
-- **GitHub Pages** (free, no server): *Settings → Pages → Build and deployment → Deploy from a
-  branch → `main` / `/docs`*. The guide will be at `https://YOUR-USER.github.io/YOUR-REPO/`.
-- **Locally**: open `docs/index.html` in any browser.
+The guide and the game are single self-contained files ([`docs/index.html`](docs/index.html) and
+[`docs/game.html`](docs/game.html)) with no dependencies and no build step. They are in English by
+default and switch to Spanish with one click (or `?lang=es`). To use them offline, clone the repo and
+open the files in any browser.

@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Context Window — a LangChain RPG</title>
+<meta name="description" content="A tiny bilingual (English/Spanish) browser RPG where the battle rules are the ideas from chapter 1 of the LangChain book.">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f7f6f3; --surface: #ffffff; --surface-2: #f0eee9; --border: #e2dfd8;
+  --text: #191919; --text-2: #5c5c5c; --accent: #1f6fc9; --accent-soft: #e3effc;
+  --sys: #6b6b6b; --human: #1f6fc9; --ai: #008a17; --bad: #c0341d; --ok: #008a17;
+  --code-bg: #1f2328; --code-text: #e6edf3;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121212; --surface: #1b1b1b; --surface-2: #242424; --border: #3a3a3a;
+  --text: #efefef; --text-2: #a3a3a3; --accent: #6db0f7; --accent-soft: #16263a;
+  --sys: #a3a3a3; --human: #6db0f7; --ai: #3ccb52; --bad: #ff7b66; --ok: #3ccb52;
+  --code-bg: #0d1117;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+code, pre { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-size: .88em; }
+pre { background: var(--code-bg); color: var(--code-text); padding: 14px 16px; border-radius: 10px; overflow-x: auto; margin: 12px 0; }
+a { color: var(--accent); }
+button { font: inherit; cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 8px 16px; border-radius: 10px; font-weight: 600; text-decoration: none; display: inline-block; }
+.btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+.muted { color: var(--text-2); font-size: 14px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+header { border-bottom: 1px solid var(--border); }
+.top { max-width: 800px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 12px; align-items: center; }
+.top a { margin-right: auto; font-size: 14px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; padding: 2px; }
+.seg button { border: 0; background: none; color: var(--text-2); padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.seg button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+#themeBtn { border: 1px solid var(--border); background: none; color: var(--text); border-radius: 999px; width: 34px; height: 34px; }
+main { max-width: 800px; margin: 0 auto; padding: 18px 16px 40px; }
+h1 { font-size: 24px; line-height: 1.2; margin: 0 0 4px; }
+h2 { font-size: 20px; margin: 0 0 6px; }
+.goal { margin: 0 0 14px; }
+
+/* world: the plane moves opposite to the player inside a clipped viewport */
+.viewport { --t: 32px; position: relative; overflow: hidden; margin: 0 auto; background: #20242e; border-radius: 10px; }
+.viewport:focus-visible { outline-offset: 3px; }
+.plane { position: absolute; left: 0; top: 0; will-change: transform; }
+.plane canvas { display: block; image-rendering: pixelated; }
+.actor { position: absolute; left: 0; top: 0; width: var(--t); height: var(--t); }
+#player::before, #npcs .actor:not(.spot)::before { content: ""; position: absolute; left: 20%; right: 20%; bottom: -3%; height: 14%; border-radius: 50%; background: rgb(20 24 34 / .28); }
+.sprite { position: relative; width: 100%; height: 100%; background-size: 400% 400%; image-rendering: pixelated; }
+.sprite.mob { background-size: 200% 100%; animation: mob 1s steps(2) infinite; }
+@keyframes mob { from { background-position-x: 0; } to { background-position-x: 200%; } }
+.mark { position: absolute; left: 50%; bottom: 96%; transform: translateX(-50%); font: 700 14px/1 monospace; background: #fff; color: #191919; padding: 2px 5px; border-radius: 4px; }
+.dialog { margin-top: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; min-height: 116px; }
+.dialog p { margin: 2px 0 12px; }
+.pad { display: none; margin: 14px auto 0; justify-content: space-between; align-items: center; max-width: 380px; }
+.dpad { display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(2, 52px); gap: 4px; }
+.dpad button, .act { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.dpad [data-dir="up"] { grid-column: 2; } .dpad [data-dir="left"] { grid-column: 1; grid-row: 2; }
+.dpad [data-dir="down"] { grid-column: 2; grid-row: 2; } .dpad [data-dir="right"] { grid-column: 3; grid-row: 2; }
+.act { width: 84px; height: 84px; border-radius: 50%; font-weight: 700; }
+@media (pointer: coarse) { .pad { display: flex; } #keys { display: none; } }
+
+/* battle */
+.stage { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; background: #2b3245; color: #fff; border-radius: 10px; padding: 16px 20px; }
+.fighter { width: min(42%, 230px); }
+.fighter .sprite { width: 80px; height: 80px; margin: 0 auto 8px; }
+.fighter b { display: block; font-size: 14px; }
+.bar { height: 10px; background: #111624; border-radius: 5px; overflow: hidden; margin-top: 4px; }
+.bar i { display: block; height: 100%; background: #6fd67f; transition: width .3s; }
+.bar.foe i { background: #ff8a70; }
+.hit { animation: shake .3s steps(4); }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.panel { margin-top: 14px; }
+.panel > p { margin: 0 0 10px; }
+.msg { display: grid; grid-template-columns: 20px 62px 1fr auto; gap: 8px; align-items: start; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px; background: var(--surface); cursor: pointer; }
+.msg:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+.msg input { margin: 4px 0 0; width: 16px; height: 16px; accent-color: var(--accent); }
+.msg:not(:has(input:checked)) .txt { color: var(--text-2); }
+.msg .role { font: 600 13px/24px "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
+.role.system { color: var(--sys); } .role.human { color: var(--human); } .role.ai { color: var(--ai); }
+.msg .tok { font-size: 13px; line-height: 24px; color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.meter { margin: 12px 0; }
+.meter .bar { background: var(--surface-2); border: 1px solid var(--border); height: 14px; }
+.meter .bar i { background: var(--accent); } .meter.over .bar i { background: var(--bad); }
+.meter.over b { color: var(--bad); }
+.result { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.result .verdict { font-weight: 700; color: var(--bad); } .result.good .verdict { color: var(--ok); }
+.result p { margin: 4px 0 12px; }
+.queue { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; margin: 10px 0 14px; max-width: 420px; }
+.queue i { height: 20px; border-radius: 4px; border: 1px solid var(--text-2); }
+.queue i.done { background: var(--ok); border-color: var(--ok); }
+.conc button { min-width: 44px; padding: 8px 0; }
+.conc button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+table { border-collapse: collapse; margin-top: 16px; font-size: 14px; width: 100%; max-width: 520px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 5px 10px 5px 0; border-bottom: 1px solid var(--border); }
+/* PC de prácticas */
+.lab-intro { margin: 0 0 12px; }
+.lab-guide { display: flex; gap: 14px; align-items: flex-start; background: var(--accent-soft); border-radius: 10px; padding: 12px 16px; margin-bottom: 12px; min-height: 76px; }
+.lab-guide .sprite { width: 48px; height: 48px; flex: none; } .lab-guide > div:last-child { min-width: 0; flex: 1; } .lab-guide pre { margin: 8px 0 0; }
+.ide { background: var(--code-bg); color: var(--code-text); border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+.ide:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ide-bar { display: flex; justify-content: space-between; gap: 12px; padding: 7px 14px; font-size: 13px; border-bottom: 1px solid #3a4150; color: #aab4c0; }
+.ide-body { display: flex; }
+.ide pre, .ide textarea { font: 14px/1.5 "SF Mono", ui-monospace, Menlo, Consolas, monospace; margin: 0; padding: 10px 12px; border: 0; border-radius: 0; background: none; tab-size: 4; white-space: pre; }
+#gutter { color: #8792a0; text-align: right; user-select: none; -webkit-user-select: none; padding-right: 4px; overflow: hidden; flex: none; min-width: 40px; } #gutter b { color: #ff8a70; }
+.ide-code { position: relative; flex: 1; min-width: 0; }
+#paint { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+#code { position: relative; display: block; width: 100%; box-sizing: content-box; width: calc(100% - 24px); resize: none; overflow-x: auto; overflow-y: hidden; color: transparent; caret-color: #fff; outline: none; }
+#code::selection { background: #3d6ea88c; }
+.c-com { color: #94a3b3; } .c-str { color: #a5d6a7; } .c-key { color: #f5a08c; } .c-num { color: #8cc8ff; }
+.console { background: var(--code-bg); color: var(--code-text); border-radius: 10px; padding: 12px 16px; margin: 16px 0 12px; font: 14px/1.5 "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
+.console pre { background: none; padding: 0; margin: 6px 0 0; font-size: inherit; white-space: pre-wrap; overflow-wrap: anywhere; } .console .err { color: #ff9d8a; } .dim { color: #94a3b3; }
+.tests { list-style: none; padding: 0; margin: 8px 0 16px; } .tests li { display: flex; gap: 10px; margin: 6px 0; } .tests b { color: var(--bad); } .tests .pass b { color: var(--ok); }
+@media (pointer: coarse) { .ide pre, .ide textarea { font-size: 16px; } }
+/* lecciones y cuaderno */
+.lesson-head { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
+.lesson-head .sprite { width: 64px; height: 64px; flex: none; }
+.lesson-head h2 { margin: 0; }
+.tries { margin: 14px 0; }
+.tries button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.tries .seen::after { content: " ✓"; color: var(--ok); }
+.out { border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 12px 16px; margin: 12px 0; }
+.out pre { background: none; color: var(--text); padding: 0; margin: 4px 0 0; white-space: pre-wrap; min-height: 1.5em; }
+.points { margin: 8px 0 16px; padding-left: 20px; } .points li { margin: 6px 0; }
+#notebook { width: min(680px, calc(100vw - 24px)); max-height: 86vh; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); padding: 18px 20px; }
+#notebook::backdrop { background: rgb(0 0 0 / .5); }
+.nb-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.nb-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.nb-tabs .btn { padding: 5px 11px; font-size: 14px; }
+.nb-tabs [aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+#nbBtn { padding: 4px 12px; border-radius: 999px; font-size: 13px; white-space: nowrap; }
+@media (max-width: 480px) {
+  .top { gap: 8px; } .top .seg button { padding: 4px 8px; }
+  .msg { grid-template-columns: 20px 1fr auto; } .msg .txt { grid-area: 2 / 2 / 3 / -1; } .msg .tok { grid-area: 1 / 3; }
+  .stage { padding: 14px 12px; } .fighter .sprite { width: 64px; height: 64px; }
+}
+@media (prefers-reduced-motion: reduce) { *, .sprite.mob, .hit { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header><div class="top">
+  <a id="back" href="index.html" data-i18n="back"></a>
+  <button class="btn" id="nbBtn" aria-haspopup="dialog"></button>
+  <div class="seg" role="group" aria-label="Language">
+    <button data-lang="en">EN</button><button data-lang="es">ES</button>
+  </div>
+  <button id="themeBtn" aria-label="Toggle theme">◐</button>
+</div></header>
+
+<main>
+  <h1 data-i18n="title"></h1>
+  <p class="goal" id="goal" aria-live="polite"></p>
+
+  <div id="world">
+    <div class="viewport" id="viewport" tabindex="0" role="application">
+      <div class="plane" id="plane"><canvas id="map"></canvas><div id="npcs"></div>
+        <div class="actor" id="player"><div class="sprite"></div></div></div>
+    </div>
+    <div class="dialog" id="dialog" aria-live="polite"></div>
+    <div class="pad">
+      <div class="dpad">
+        <button data-dir="up">▲</button><button data-dir="left">◀</button>
+        <button data-dir="down">▼</button><button data-dir="right">▶</button>
+      </div>
+      <button class="act" id="act" data-i18n="talk"></button>
+    </div>
+    <p><button class="btn" id="reset" data-i18n="reset"></button></p>
+  </div>
+
+  <div id="lesson" hidden></div>
+  <div id="battle" hidden></div>
+  <div id="lab" hidden></div>
+  <p id="keys" class="muted" data-i18n="keys" hidden></p>
+</main>
+<dialog id="notebook" aria-labelledby="nbTitle"></dialog>
+
+<script>
+"use strict";
+/* ------------------------------------------------------------------
+   Textos. Todo texto nuevo va en los dos idiomas.
+------------------------------------------------------------------- */
+const I18N = {
+  en: {
+    title: "Context Window", back: "← Guide", talk: "Talk", reset: "Reset progress",
+    up: "Up", down: "Down", left: "Left", right: "Right", office: "Café map",
+    idle: "Move with the arrow keys or WASD. Stand next to someone, face them and press Enter to talk. A short tap turns you without walking. N opens the notebook and Esc the menu.",
+    idleTouch: "Move with the arrows. Stand next to someone, face them and tap Talk.",
+    next: "Next", close: "Close", fight: "Start the battle", later: "Not yet",
+    goals: {
+      vera: "<b>Goal:</b> talk to Vera, right above you.",
+      leo: "<b>Goal:</b> ask Leo about the model, on the left, between the desks.",
+      iris: "<b>Goal:</b> find out what an answer contains. Iris is in the café, down through the gap in the wall.",
+      bruno: "<b>Goal:</b> ask Bruno how Nimbo knows its role, at the bottom left of the café.",
+      nimbo: "<b>Goal:</b> talk to Nimbo, in the bottom-right corner of the café.",
+      amnesia: "<b>Goal:</b> you know enough: face Amnesia in the next room, on the right. Your notebook goes with you.",
+      sol: "<b>Goal:</b> see what's happening with the queue. Sol is in the same room, behind Amnesia.",
+      teo: "<b>Goal:</b> go up to the server room and practise with Teo, at the top left of it.",
+      e429: "<b>Goal:</b> face Error 429, in the middle of the server room.",
+      ana: "<b>Goal:</b> both bugs are down. Go back to the café and see how Ana is doing.",
+    },
+    labNew: "There's a new practice on the PC, at the top right of the first room.", labLocked: n => `Talk to ${n} first`,
+    labSim: "simulator · no real model", labEditor: "Python editor", labKeys: "Ctrl+Enter runs it. Tab indents. Esc leaves the editor so you can choose buttons with the arrows; Esc again exits.",
+    labRun: "Run", labHint: "Hint", labHintHide: "Hide hint", labReset: "Start over", labExit: "Leave the PC",
+    labStep: (n, m) => `Step ${n} of ${m}`, labReady: "That looks right!", labReadyText: "Run it with Ctrl+Enter to check it.", labAgain: "You've already passed this practice. Change whatever you like and run it to see what happens.",
+    labErrorAt: n => `Error on line ${n}.`, labTests: (n, m) => `Checks: ${n} of ${m}`, labSilent: "(the program printed nothing)",
+    labDone: "Everything is correct!", labNext: "Next practice", labNextLocked: n => `The next practice opens after talking to ${n}.`, labAll: u => `You've finished every practice. Now <a href="${u}">do the real exercise</a>.`,
+    keys: "Arrows to move, Enter to choose, N for the notebook.",
+    notebook: "Notebook", nbEmpty: "Still empty. Each lesson with the team adds a page.", nbLocked: "Not learned yet", open: "Open notebook",
+    learn: "Let's see it", review: "Review the lesson", rematch: "Fight again", tryIt: "Try it", simulated: "Simulated output",
+    pickOne: "Choose an option to run it.", learned: "What you've learned", saveNote: "Write it down and go back", backGame: "Back to the game",
+    seenOf: (n, m) => `Try every option first (${n} of ${m})`,
+    early: name => `I'll be with you in a moment. ${name} is waiting for you first.`,
+    goalEnd: url => `<b>Chapter 1 cleared.</b> Now <a href="${url}">build the real chat in the exercise</a>.`,
+    you: "You and Nimbo", patience: "User patience", windows: "Time windows left", flee: "Leave the battle",
+    retry: "Try again", cont: "Continue", back2: "Back to the café",
+    tokens: "tokens", sendList: "Send these messages", current: "always sent",
+    amIntro: "Ana is chatting with Nimbo. <b>Before each call, tick the messages you want to send.</b> The model sees nothing else.",
+    window: "Context window", over: "Too many tokens: this call will fail.",
+    says: "The model replies:", good: "Good answer", bad: "Bad answer", error: "The call failed",
+    overWhy: n => `You sent ~${n} tokens and only ${LIMIT} fit. Nothing was generated. Drop messages that don't help with this question.`,
+    missWhy: f => `The list you sent didn't include <b>${f}</b>. For the model, it never happened. Ana asks again.`,
+    okWhy: ["There was nothing to remember yet: the new message was enough.", "The name was in the list you sent. That is all the “memory” there is.", "This question didn't depend on the past, so any extra message only cost tokens.", "It combined Ana's allergy with the information about the cake. Both had to be in the list.", "Everything it needed was in the list, and it still fit in the window."],
+    facts: { name: "Ana's name", allergy: "Ana's allergy", menu: "what the house cake contains" },
+    amWin: "Amnesia fades away", amLose: "Ana gave up",
+    amLoseText: "Look at the question first, then tick the messages that contain the answer.",
+    amStats: (n, full) => `You sent ~${n} input tokens in successful calls. Sending the whole history every time would have taken ~${full}, and the last calls would not have fit.`,
+    amLearn: "The model has no memory: <b>you</b> send the conversation on every call. This is the same idea in Python:",
+    amNote: "Here you picked messages by hand. In chapter 1 you resend the full history; trimming and summarizing come in chapter 11.",
+    rlIntro: "18 customers have a question for Nimbo, which uses a free model. <b>Choose how many to send at once.</b> The server won't tell you its limit, but its answers will.",
+    rlPick: "max_concurrency", rlSend: "Send", rlQueue: (d) => `${d} of 18 answered`,
+    rlOk: (c) => `${c} sent, ${c} answered. No errors. Could it take more?`,
+    rlFull: (c) => `${c} sent, ${c} answered. That was the last batch.`,
+    rlBad: (c, ok) => `${c} sent, ${ok} answered, ${c - ok} rejected with <b>429</b>. They go back to the queue, and waiting to retry costs an extra window.`,
+    rlBusy: "It's rush hour: the server is now busier than before.",
+    rlCols: ["Window", "Sent", "Answered", "429"],
+    rlWin: "Error 429 cools down", rlLose: "Out of time",
+    rlLoseText: "Too low and you run out of time. Too high and you lose windows waiting. Use the table to find the limit, and watch for it to change.",
+    rlStats: n => `All 18 answered with ${n} windows to spare.`,
+    rlLearn: "<code>max_concurrency</code> limits how many requests run at once, and <code>max_retries</code> retries the ones that fail with a 429:",
+    rlNote: "The game simplifies this: real free limits are usually counted per minute or per day. <code>batch</code> keeps the order of your questions.",
+    chapter: "Read chapter 1", exercise: "Do the exercise",
+  },
+  es: {
+    title: "Ventana de contexto", back: "← Guía", talk: "Hablar", reset: "Borrar progreso",
+    up: "Arriba", down: "Abajo", left: "Izquierda", right: "Derecha", office: "Mapa de la cafetería",
+    idle: "Muévete con las flechas o WASD. Ponte junto a alguien, mira hacia allí y pulsa Enter para hablar. Un toque corto te gira sin andar. N abre el cuaderno y Esc, el menú.",
+    idleTouch: "Muévete con las flechas. Ponte junto a alguien, mira hacia allí y toca Hablar.",
+    next: "Siguiente", close: "Cerrar", fight: "Empezar el combate", later: "Todavía no",
+    goals: {
+      vera: "<b>Objetivo:</b> habla con Vera, justo encima de ti.",
+      leo: "<b>Objetivo:</b> pregunta a Leo por el modelo. Está a la izquierda, entre las mesas.",
+      iris: "<b>Objetivo:</b> averigua qué trae una respuesta. Iris está en la cafetería, bajando por el hueco de la pared.",
+      bruno: "<b>Objetivo:</b> pregunta a Bruno cómo sabe Nimbo cuál es su papel. Está abajo a la izquierda en la cafetería.",
+      nimbo: "<b>Objetivo:</b> habla con Nimbo, en la esquina inferior derecha de la cafetería.",
+      amnesia: "<b>Objetivo:</b> ya sabes lo necesario: enfréntate a Amnesia en la sala de la derecha. El cuaderno va contigo.",
+      sol: "<b>Objetivo:</b> mira qué pasa con la cola. Sol está en la misma sala, detrás de Amnesia.",
+      teo: "<b>Objetivo:</b> sube a la sala de servidores y practica con Teo, arriba a la izquierda.",
+      e429: "<b>Objetivo:</b> enfréntate a Error 429, en el centro de la sala de servidores.",
+      ana: "<b>Objetivo:</b> has vencido a los dos bugs. Vuelve a la cafetería a ver cómo está Ana.",
+    },
+    labNew: "Hay una práctica nueva en el PC, arriba a la derecha de la primera sala.", labLocked: n => `Habla antes con ${n}`,
+    labSim: "simulador · sin modelo real", labEditor: "Editor de Python", labKeys: "Ctrl+Enter ejecuta. Tab sangra. Esc sale del editor para elegir botones con las flechas; otro Esc cierra el PC.",
+    labRun: "Ejecutar", labHint: "Pista", labHintHide: "Ocultar pista", labReset: "Empezar de nuevo", labExit: "Salir del PC",
+    labStep: (n, m) => `Paso ${n} de ${m}`, labReady: "¡Tiene buena pinta!", labReadyText: "Ejecútalo con Ctrl+Enter para comprobarlo.", labAgain: "Ya has superado esta práctica. Cambia lo que quieras y ejecútalo para ver qué pasa.",
+    labErrorAt: n => `Error en la línea ${n}.`, labTests: (n, m) => `Comprobaciones: ${n} de ${m}`, labSilent: "(el programa no ha impreso nada)",
+    labDone: "¡Todo correcto!", labNext: "Siguiente práctica", labNextLocked: n => `La siguiente práctica se abre después de hablar con ${n}.`, labAll: u => `Has terminado todas las prácticas. Ahora <a href="${u}">haz el ejercicio de verdad</a>.`,
+    keys: "Flechas para moverte, Enter para elegir, N para el cuaderno.",
+    notebook: "Cuaderno", nbEmpty: "Aún está vacío. Cada lección con el equipo añade una página.", nbLocked: "Aún no aprendido", open: "Abrir el cuaderno",
+    learn: "Vamos a verlo", review: "Repasar la lección", rematch: "Repetir el combate", tryIt: "Pruébalo", simulated: "Salida simulada",
+    pickOne: "Elige una opción para ejecutarla.", learned: "Lo que has aprendido", saveNote: "Apuntarlo y volver", backGame: "Volver al juego",
+    seenOf: (n, m) => `Prueba antes todas las opciones (${n} de ${m})`,
+    early: name => `Enseguida estoy contigo. Antes te espera ${name}.`,
+    goalEnd: url => `<b>Capítulo 1 superado.</b> Ahora <a href="${url}">construye el chat de verdad en el ejercicio</a>.`,
+    you: "Nimbo y tú", patience: "Paciencia del usuario", windows: "Ventanas de tiempo", flee: "Salir del combate",
+    retry: "Intentar de nuevo", cont: "Continuar", back2: "Volver a la cafetería",
+    tokens: "tokens", sendList: "Enviar estos mensajes", current: "se envía siempre",
+    amIntro: "Ana está hablando con Nimbo. <b>Antes de cada llamada, marca los mensajes que quieres enviar.</b> El modelo no ve nada más.",
+    window: "Ventana de contexto", over: "Demasiados tokens: esta llamada fallará.",
+    says: "El modelo responde:", good: "Buena respuesta", bad: "Mala respuesta", error: "La llamada ha fallado",
+    overWhy: n => `Has enviado ~${n} tokens y solo caben ${LIMIT}. No se ha generado nada. Quita mensajes que no ayuden con esta pregunta.`,
+    missWhy: f => `En la lista que enviaste no estaba <b>${f}</b>. Para el modelo, nunca ocurrió. Ana vuelve a preguntar.`,
+    okWhy: ["Aún no había nada que recordar: bastaba con el mensaje nuevo.", "El nombre estaba en la lista que enviaste. Esa es toda la «memoria» que hay.", "Esta pregunta no dependía del pasado, así que cualquier mensaje extra solo gastaba tokens.", "Ha combinado la alergia de Ana con la información de la tarta. Las dos cosas tenían que estar en la lista.", "Todo lo necesario estaba en la lista y aún cabía en la ventana."],
+    facts: { name: "el nombre de Ana", allergy: "la alergia de Ana", menu: "qué lleva la tarta de la casa" },
+    amWin: "Amnesia se desvanece", amLose: "Ana se ha rendido",
+    amLoseText: "Mira primero la pregunta y después marca los mensajes que contienen la respuesta.",
+    amStats: (n, full) => `Has enviado ~${n} tokens de entrada en las llamadas correctas. Con todo el historial cada vez habrían sido ~${full}, y las últimas llamadas no habrían cabido.`,
+    amLearn: "El modelo no tiene memoria: <b>tú</b> envías la conversación en cada llamada. La misma idea en Python:",
+    amNote: "Aquí has elegido los mensajes a mano. En el capítulo 1 reenvías todo el historial; recortar y resumir llega en el capítulo 11.",
+    rlIntro: "18 clientes tienen una pregunta para Nimbo, que usa un modelo gratuito. <b>Elige cuántas envías a la vez.</b> El servidor no te dirá su límite, pero sus respuestas sí.",
+    rlPick: "max_concurrency", rlSend: "Enviar", rlQueue: (d) => `${d} de 18 respondidas`,
+    rlOk: (c) => `${c} enviadas, ${c} respondidas. Sin errores. ¿Aguantaría más?`,
+    rlFull: (c) => `${c} enviadas, ${c} respondidas. Era el último grupo.`,
+    rlBad: (c, ok) => `${c} enviadas, ${ok} respondidas, ${c - ok} rechazadas con <b>429</b>. Vuelven a la cola, y esperar para reintentar cuesta una ventana extra.`,
+    rlBusy: "Es hora punta: el servidor está más ocupado que antes.",
+    rlCols: ["Ventana", "Enviadas", "Respondidas", "429"],
+    rlWin: "Error 429 se enfría", rlLose: "Se acabó el tiempo",
+    rlLoseText: "Si envías muy pocas, no llegas a tiempo. Si envías demasiadas, pierdes ventanas esperando. Usa la tabla para encontrar el límite y vigila si cambia.",
+    rlStats: n => `18 respuestas, con ${n} ventanas de sobra.`,
+    rlLearn: "<code>max_concurrency</code> limita cuántas peticiones van a la vez, y <code>max_retries</code> reintenta las que fallan con un 429:",
+    rlNote: "El juego lo simplifica: los límites gratuitos reales suelen contarse por minuto o por día. <code>batch</code> mantiene el orden de tus preguntas.",
+    chapter: "Leer el capítulo 1", exercise: "Hacer el ejercicio",
+  },
+};
+
+/* ------------------------------------------------------------------
+   Datos del mundo. Para añadir una zona: más filas en MAP, más NPCS y su orden en QUEST.
+   # pared · W ventana · D mesa · P planta · S servidor · C café · G puerta · T PC · R alfombra
+------------------------------------------------------------------- */
+const MAP = [
+  "######WW####WW####",
+  "#P.....TT#.......#",
+  "#..DD..RR#..SSS..#",
+  "#........#.......#",
+  "#..DD............G",
+  "#........#.......#",
+  "#........#......P#",
+  "####.#########.###",
+  "#........#.......#",
+  "#.CC.....#..DD...#",
+  "#................#",
+  "#..DD....#..DD...#",
+  "#P.......#......P#",
+  "##################",
+];
+/* La historia avanza en este orden: primero se aprende con el equipo, después llega el jefe.
+   Cada personaje tiene `now` (cuando le toca) y `after` (después); `early` es opcional. */
+const QUEST = ["vera", "leo", "iris", "bruno", "nimbo", "amnesia", "sol", "teo", "e429", "ana"];
+const NPCS = {
+  vera: { x: 6, y: 3, name: "Vera", pal: { H: "#8c3f2b", S: "#e8b48c", C: "#7a4fb5", P: "#2d3350" },
+    en: { now: ["I'm so glad you're here. Café Cloud opens in an hour and Nimbo, its assistant, is broken.",
+                "Yesterday Ana told it she's allergic to walnuts. Three messages later, Nimbo offered her the house cake. It has walnuts.",
+                "And when a lot of people come in at once, half of them get no answer. There are two bugs in there: Amnesia and Error 429.",
+                "Don't go after them yet. Talk to the team, try every piece yourself and write it all down in your notebook. Let's start with what Nimbo is made of."],
+          after: ["You're doing great. If you get lost, open your notebook: everything you've learned is there."] },
+    es: { now: ["Menos mal que has llegado. La cafetería Nube abre en una hora y Nimbo, su asistente, está roto.",
+                "Ayer Ana le dijo que tiene alergia a las nueces. Tres mensajes después, Nimbo le ofreció la tarta de la casa. Lleva nueces.",
+                "Y cuando entra mucha gente a la vez, la mitad se queda sin respuesta. Ahí dentro hay dos bugs: Amnesia y Error 429.",
+                "No vayas a por ellos todavía. Habla con el equipo, prueba tú cada pieza y apúntalo todo en el cuaderno. Empecemos por ver de qué está hecho Nimbo."],
+          after: ["Vas muy bien. Si te pierdes, abre el cuaderno: ahí está todo lo que has aprendido."] } },
+  leo: { x: 2, y: 4, name: "Leo", pal: { H: "#25222b", S: "#9a6242", C: "#d98324", P: "#3b3b46" },
+    en: { now: ["So you're the one fixing Nimbo? First it needs a brain: right now it isn't connected to any model.",
+                "I have two here: one runs on this computer and the other is far away. Let's see how different the code is."],
+          after: ["Nimbo has a brain again. Swap it whenever you like: the rest of the code won't notice."] },
+    es: { now: ["¿Eres quien va a arreglar a Nimbo? Lo primero es el cerebro: ahora mismo no está conectado a ningún modelo.",
+                "Tengo dos: uno corre en este ordenador y el otro está muy lejos. A ver cuánto cambia el código."],
+          after: ["Nimbo vuelve a tener cerebro. Cámbialo cuando quieras: el resto del código ni se entera."] } },
+  iris: { x: 6, y: 9, name: "Iris", pal: { H: "#d8b45a", S: "#f0c8a4", C: "#2f7f9f", P: "#3a3550" },
+    en: { now: ["Leo has connected the model? Then we can finally ask it something.",
+                "People print the answer and move on. But it brings much more than text, and one of those things will help you against Amnesia."],
+          after: ["Remember usage_metadata: that's how you see how much each call takes up."] },
+    es: { now: ["¿Leo ya ha conectado el modelo? Entonces por fin podemos preguntarle algo.",
+                "La gente imprime la respuesta y listo. Pero trae mucho más que texto, y una de esas cosas te ayudará contra Amnesia."],
+          after: ["Acuérdate de usage_metadata: así ves cuánto ocupa cada llamada."] } },
+  bruno: { x: 2, y: 11, name: "Bruno", pal: { H: "#5a5f6b", S: "#c98f66", C: "#b8434e", P: "#2f3b34" },
+    en: { now: ["I write the scripts for Nimbo: who it is, what's on the menu, how it should talk.",
+                "I hand it over as a list of messages. Change the list and you change Nimbo. Try it."],
+          after: ["The walnuts are in the SystemMessage. If Nimbo doesn't warn Ana, it isn't because of the menu: it's forgetting something about her."] },
+    es: { now: ["Yo escribo el guion de Nimbo: quién es, qué hay en la carta y cómo debe hablar.",
+                "Se lo entrego como una lista de mensajes. Si cambias la lista, cambias a Nimbo. Pruébalo."],
+          after: ["Lo de las nueces está en el SystemMessage. Si Nimbo no avisa a Ana, no es por la carta: es que olvida algo sobre ella."] } },
+  nimbo: { x: 7, y: 12, name: "Nimbo", mob: "nimbo",
+    en: { early: ["Hello! I'm Nimbo. Have we met?"],
+          now: ["Hello! I'm Nimbo. Have we met?",
+                "You say we spoke a moment ago? I have no record of it. For me, every call is the first one.",
+                "Look at exactly what reaches me each time. Maybe you'll find out what Amnesia is taking away."],
+          after: ["Hello! I'm Nimbo. Have we met? …Just joking. This time you sent me the history."] },
+    es: { early: ["¡Hola! Soy Nimbo. ¿Nos conocemos?"],
+          now: ["¡Hola! Soy Nimbo. ¿Nos conocemos?",
+                "¿Dices que hablamos hace un momento? No me consta. Para mí, cada llamada es la primera.",
+                "Mira qué me llega exactamente cada vez. Quizá descubras qué me está quitando Amnesia."],
+          after: ["¡Hola! Soy Nimbo. ¿Nos conocemos? …Es broma. Esta vez me has enviado el historial."] } },
+  amnesia: { x: 12, y: 10, name: "Amnesia", mob: "ghost", boss: true,
+    en: { early: ["Who are you? Never mind, I've already forgotten. Come back when you know what a history is."],
+          now: ["Ana is at the counter, talking to Nimbo. I'll make sure it forgets every word.",
+                "You'll have to remind it yourself, call after call… and not everything will fit."],
+          after: ["You again? This time I do remember you. Want a rematch?"] },
+    es: { early: ["¿Quién eres? Da igual, ya se me ha olvidado. Vuelve cuando sepas qué es un historial."],
+          now: ["Ana está en el mostrador, hablando con Nimbo. Yo me encargo de que olvide cada palabra.",
+                "Tendrás que recordárselo tú, llamada tras llamada… y no va a caber todo."],
+          after: ["¿Otra vez tú? Esta vez sí me acuerdo. ¿Quieres la revancha?"] } },
+  sol: { x: 15, y: 10, name: "Sol", pal: { H: "#1f1b24", S: "#7d4e35", C: "#e0b13a", P: "#4a3a5e" },
+    en: { now: ["You beat Amnesia! Ana is happy. But the people behind her are staring at a blank screen.",
+                "They think Nimbo has frozen, and they ask again. And again. That's what feeds Error 429."],
+          after: ["Now they can see Nimbo typing, so nobody asks the same thing twice."] },
+    es: { now: ["¡Has vencido a Amnesia! Ana está contenta. Pero la gente de detrás mira una pantalla en blanco.",
+                "Creen que Nimbo se ha colgado y vuelven a preguntar. Y otra vez. De eso se alimenta Error 429."],
+          after: ["Ahora ven a Nimbo escribir, así que nadie pregunta lo mismo dos veces."] } },
+  teo: { x: 11, y: 2, name: "Teo", pal: { H: "#a4532a", S: "#eebd98", C: "#4b8a4f", P: "#33384a" },
+    en: { now: ["Careful, Error 429 is right there. It guards the server and throws out anyone who pushes.",
+                "It isn't evil: the server is free and shared. The trick is knowing how many questions to send at once. Practise with me first."],
+          after: ["Start low, go up, and come down if you see a 429. And keep an eye out for rush hour."] },
+    es: { now: ["Cuidado, Error 429 está ahí mismo. Vigila el servidor y echa a quien empuja.",
+                "No tiene mala intención: el servidor es gratis y compartido. El truco es saber cuántas preguntas enviar a la vez. Practica antes conmigo."],
+          after: ["Empieza bajo, sube, y baja si ves un 429. Y ojo con la hora punta."] } },
+  e429: { x: 13, y: 4, name: "Error 429", mob: "robot", boss: true,
+    en: { early: ["TOO MANY REQUESTS. You don't even know how many you're sending. Come back when you do."],
+          now: ["TOO MANY REQUESTS. There are 18 customers waiting, and I only let a few through at a time.", "How many? You'll have to find out."],
+          after: ["REQUESTS AT A REASONABLE PACE. A pleasure. Shall we go again?"] },
+    es: { early: ["DEMASIADAS PETICIONES. Ni siquiera sabes cuántas envías. Vuelve cuando lo sepas."],
+          now: ["DEMASIADAS PETICIONES. Hay 18 clientes esperando y solo dejo pasar unos pocos a la vez.", "¿Cuántos? Tendrás que averiguarlo."],
+          after: ["PETICIONES A UN RITMO RAZONABLE. Un placer. ¿Repetimos?"] } },
+  ana: { x: 3, y: 10, name: "Ana", pal: { H: "#4a2b1a", S: "#d9a27c", C: "#e07a8b", P: "#3d4d73" },
+    en: { early: ["I've told Nimbo I'm allergic to walnuts. It said “Noted!” and then offered me the walnut cake. Can you do something?"],
+          mid: ["It remembered my name and my allergy! Now the queue just needs to move."],
+          now: ["Look what Nimbo just told me: “Hi, Ana! Not the house cake, it has walnuts. How about the carrot one?”",
+                "And the queue is gone: everybody got an answer. How did you do it?",
+                "So it was never magic: a list of messages you send every time, and a sensible pace. Now you can build it for real."],
+          after: ["The carrot cake is delicious. And you, have you built your own chat yet?"] },
+    es: { early: ["Le dije a Nimbo que tengo alergia a las nueces. Me contestó «¡Anotado!» y luego me ofreció la tarta de nueces. ¿Puedes hacer algo?"],
+          mid: ["¡Se ha acordado de mi nombre y de mi alergia! Ahora solo falta que avance la cola."],
+          now: ["Mira lo que me acaba de decir Nimbo: «¡Hola, Ana! La tarta de la casa no, que lleva nueces. ¿Qué tal la de zanahoria?».",
+                "Y ya no hay cola: todo el mundo tiene su respuesta. ¿Cómo lo has hecho?",
+                "Así que nunca fue magia: una lista de mensajes que envías cada vez y un ritmo razonable. Ahora puedes construirlo de verdad."],
+          after: ["La tarta de zanahoria está buenísima. ¿Y tú, ya has construido tu propio chat?"] } },
+};
+const PC = { en: ["The practice PC. You can write code here, but first you need something to practise: learn from Vera, Leo and Iris, and come back."],
+  es: ["El PC de prácticas. Aquí puedes escribir código, pero antes necesitas algo que practicar: aprende con Vera, Leo e Iris y vuelve."] };
+const DOOR = {
+  locked: { en: ["The door to chapter 2 won't open until the café is working again."], es: ["La puerta del capítulo 2 no se abre hasta que la cafetería vuelva a funcionar."] },
+  open: { en: ["Chapter 1 cleared! The tools area behind this door is still being built. Meanwhile, do the exercise and ask for a review."],
+          es: ["¡Capítulo 1 superado! La zona de herramientas, tras esta puerta, aún está en obras. Mientras tanto, haz el ejercicio y pide una revisión."] },
+};
+
+/* Lecciones: una por apartado del capítulo 1. `code` es común a los dos idiomas salvo que la
+   prueba traiga el suyo. Al completarlas se convierten en páginas del cuaderno. */
+const LESSONS = {
+  vera: {
+    en: { title: "The ecosystem map", intro: "Nimbo is built with LangChain, and LangChain today is not one thing but a family of pieces. Tap each one to see what it does.",
+      tries: [
+        { label: "langchain", note: "The high-level framework and your way in: models, messages, tools and agents. Today you'll only use this one.", code: "from langchain.chat_models import init_chat_model\nfrom langchain.messages import HumanMessage, SystemMessage" },
+        { label: "langchain-openrouter", note: "An integration package. There is one per provider, and it knows how to talk to that provider. For LM Studio we use langchain-openai, because its server imitates the OpenAI API." },
+        { label: "LangGraph", note: "The low-level engine that runs agents as graphs with state. LangChain agents already run on top of it." },
+        { label: "LangSmith", note: "The platform for seeing what your app did, step by step, and for measuring whether it does it well." },
+        { label: "Deep Agents", note: "For long tasks: planning, files and helper agents. It comes much later in the book." }],
+      points: ["<b>langchain</b> is your entry point: models, messages, tools and agents.", "Each provider has its own <b>integration package</b>.", "<b>LangGraph</b> runs agents, <b>LangSmith</b> observes and evaluates them, <b>Deep Agents</b> handles long tasks.", "If a tutorial uses <code>LLMChain</code> or <code>AgentExecutor</code>, it is out of date."] },
+    es: { title: "El mapa del ecosistema", intro: "Nimbo está hecho con LangChain, y LangChain hoy no es una sola cosa, sino una familia de piezas. Toca cada una para ver qué hace.",
+      tries: [
+        { label: "langchain", note: "El framework de alto nivel y tu puerta de entrada: modelos, mensajes, herramientas y agentes. Hoy solo usarás este.", code: "from langchain.chat_models import init_chat_model\nfrom langchain.messages import HumanMessage, SystemMessage" },
+        { label: "langchain-openrouter", note: "Un paquete de integración. Hay uno por proveedor y sabe cómo hablar con él. Para LM Studio usamos langchain-openai, porque su servidor imita la API de OpenAI." },
+        { label: "LangGraph", note: "El motor de bajo nivel que ejecuta agentes como grafos con estado. Los agentes de LangChain ya funcionan sobre él." },
+        { label: "LangSmith", note: "La plataforma para ver qué hizo tu aplicación, paso a paso, y medir si lo hace bien." },
+        { label: "Deep Agents", note: "Para tareas largas: planificación, archivos y agentes ayudantes. Llega mucho más adelante en el libro." }],
+      points: ["<b>langchain</b> es tu punto de entrada: modelos, mensajes, herramientas y agentes.", "Cada proveedor tiene su <b>paquete de integración</b>.", "<b>LangGraph</b> ejecuta agentes, <b>LangSmith</b> los observa y evalúa, y <b>Deep Agents</b> se ocupa de tareas largas.", "Si un tutorial usa <code>LLMChain</code> o <code>AgentExecutor</code>, está desactualizado."] },
+  },
+  leo: {
+    codes: [
+`model = init_chat_model(
+    "google/gemma-4-12b",
+    model_provider="openai",
+    base_url="http://localhost:1234/v1",
+    api_key="lm-studio",
+)
+print(type(model).__name__)`,
+`model = init_chat_model(
+    "z-ai/glm-5.3:free",
+    model_provider="openrouter",
+)
+print(type(model).__name__)`,
+`model = init_chat_model(
+    "z-ai/glm-5.3:free",
+    model_provider="openrouter",
+    max_tokens=5,
+)
+print(repr(model.invoke("Hi").text))`],
+    en: { title: "Connecting a model", intro: "<code>init_chat_model</code> is a factory: you give it a provider and a model name, and it builds the right object. Plug Nimbo into two different brains, then break one on purpose.",
+      tries: [
+        { label: "LM Studio", out: "ChatOpenAI", note: "A model running on your own computer. It uses the openai integration, pointed at a local address." },
+        { label: "OpenRouter", out: "ChatOpenRouter", note: "A free remote model. The object is another class, but you call it exactly the same way. The API key is read from an environment variable, never written in the code." },
+        { label: "max_tokens=5", out: "''", note: "Empty! Some models think before they answer, and that thinking also uses tokens. With only 5, there was nothing left for the answer. Leave plenty of room." }],
+      points: ["<code>init_chat_model(name, model_provider=…)</code> creates any model.", "Changing provider doesn't change the code that <b>uses</b> the model.", "<code>temperature</code> sets randomness, <code>max_tokens</code> caps the answer, <code>timeout</code> and <code>max_retries</code> deal with failures.", "In the book, <code>create_model()</code> makes this choice for you from <code>PROFILE</code>."] },
+    es: { title: "Conectar un modelo", intro: "<code>init_chat_model</code> es una fábrica: le das un proveedor y un nombre de modelo, y construye el objeto adecuado. Conecta a Nimbo a dos cerebros distintos y después rompe uno a propósito.",
+      tries: [
+        { label: "LM Studio", out: "ChatOpenAI", note: "Un modelo que corre en tu propio ordenador. Usa la integración openai, apuntando a una dirección local." },
+        { label: "OpenRouter", out: "ChatOpenRouter", note: "Un modelo remoto gratuito. El objeto es de otra clase, pero se llama exactamente igual. La clave de API se lee de una variable de entorno, nunca se escribe en el código." },
+        { label: "max_tokens=5", out: "''", note: "¡Vacío! Algunos modelos piensan antes de responder, y ese razonamiento también gasta tokens. Con solo 5, no quedó nada para la respuesta. Deja margen de sobra." }],
+      points: ["<code>init_chat_model(nombre, model_provider=…)</code> crea cualquier modelo.", "Cambiar de proveedor no cambia el código que <b>usa</b> el modelo.", "<code>temperature</code> regula la aleatoriedad, <code>max_tokens</code> limita la respuesta, y <code>timeout</code> y <code>max_retries</code> se ocupan de los fallos.", "En el libro, <code>create_model()</code> elige por ti según <code>PROFILE</code>."] },
+  },
+  iris: {
+    en: { title: "Asking and reading the answer", intro: "<code>invoke</code> sends a question, waits, and returns an <code>AIMessage</code>. It is not just text: it is an object with several drawers. Open them all.",
+      tries: [
+        { label: ".text", code: 'response = model.invoke("What is a latte?")\nprint(response.text)', out: "Espresso with steamed milk.", note: "The answer as plain text, ready to show. This is the one you'll use most." },
+        { label: ".content_blocks", code: "print(response.content_blocks)", out: "[{'type': 'reasoning', 'reasoning': 'They ask about coffee…'},\n {'type': 'text', 'text': 'Espresso with steamed milk.'}]", note: "The same answer split into typed blocks. The format is the same for every provider. Here you can tell the model's reasoning from its final text." },
+        { label: ".usage_metadata", code: "print(response.usage_metadata)", out: "{'input_tokens': 14, 'output_tokens': 21, 'total_tokens': 35}", note: "What the call used: input is what you sent, output is what the model generated. It can be None if the server doesn't report it." }],
+      points: ["<code>model.invoke(…)</code> waits for the whole answer and returns an <code>AIMessage</code>.", "<code>.text</code>: the text. <code>.content_blocks</code>: typed blocks (text, reasoning, tool calls…).", "<code>.usage_metadata</code>: input and output tokens. Be ready for it to be <code>None</code>."] },
+    es: { title: "Preguntar y leer la respuesta", intro: "<code>invoke</code> envía una pregunta, espera y devuelve un <code>AIMessage</code>. No es solo texto: es un objeto con varios cajones. Ábrelos todos.",
+      tries: [
+        { label: ".text", code: 'response = model.invoke("¿Qué es un latte?")\nprint(response.text)', out: "Café expreso con leche vaporizada.", note: "La respuesta como texto, lista para mostrar. Es lo que más vas a usar." },
+        { label: ".content_blocks", code: "print(response.content_blocks)", out: "[{'type': 'reasoning', 'reasoning': 'Preguntan por un café…'},\n {'type': 'text', 'text': 'Café expreso con leche vaporizada.'}]", note: "La misma respuesta separada en bloques con tipo. El formato es igual con cualquier proveedor. Aquí distingues el razonamiento del modelo de su texto final." },
+        { label: ".usage_metadata", code: "print(response.usage_metadata)", out: "{'input_tokens': 14, 'output_tokens': 21, 'total_tokens': 35}", note: "Lo que gastó la llamada: input es lo que enviaste y output, lo que generó el modelo. Puede ser None si el servidor no lo informa." }],
+      points: ["<code>model.invoke(…)</code> espera la respuesta completa y devuelve un <code>AIMessage</code>.", "<code>.text</code>: el texto. <code>.content_blocks</code>: bloques con tipo (texto, razonamiento, llamadas a herramientas…).", "<code>.usage_metadata</code>: tokens de entrada y de salida. Cuenta con que pueda ser <code>None</code>."] },
+  },
+  bruno: {
+    en: { title: "Messages and roles", intro: "A chat model receives a <b>list of messages</b>, and each one says who is speaking. Give Nimbo the same question with three different lists.",
+      tries: [
+        { label: "Only the question", code: 'model.invoke([\n    HumanMessage("What\'s in the house cake?"),\n])', out: "It depends on the café. Many cakes have flour, eggs and sugar.", note: "Nimbo doesn't know where it works, so it answers in general terms." },
+        { label: "+ SystemMessage", code: 'model.invoke([\n    SystemMessage("You are the assistant at Café Cloud. "\n                  "The house cake contains walnuts."),\n    HumanMessage("What\'s in the house cake?"),\n])', out: "The house cake contains walnuts.", note: "SystemMessage gives instructions and context: who it is, what it knows, how to answer. It usually goes first." },
+        { label: "+ invented AIMessage", code: 'model.invoke([\n    SystemMessage("You are the assistant at Café Cloud. "\n                  "The house cake contains walnuts."),\n    HumanMessage("What\'s in the latte?"),\n    AIMessage("Latte -> coffee, milk"),   # written by you\n    HumanMessage("What\'s in the house cake?"),\n])', out: "House cake -> walnuts", note: "The model never said that line about the latte: you wrote it. It takes it as an example and copies the format. This is called few-shot prompting." }],
+      points: ["<code>SystemMessage</code>: instructions and context. <code>HumanMessage</code>: the user. <code>AIMessage</code>: the model.", "If you pass a plain string to <code>invoke</code>, it becomes a single <code>HumanMessage</code>.", "You can write <code>AIMessage</code>s yourself to teach a pattern (<b>few-shot</b>)."] },
+    es: { title: "Mensajes y roles", intro: "Un modelo de chat recibe una <b>lista de mensajes</b>, y cada uno dice quién habla. Hazle a Nimbo la misma pregunta con tres listas distintas.",
+      tries: [
+        { label: "Solo la pregunta", code: 'model.invoke([\n    HumanMessage("¿Qué lleva la tarta de la casa?"),\n])', out: "Depende de la cafetería. Muchas llevan harina, huevo y azúcar.", note: "Nimbo no sabe dónde trabaja, así que responde en general." },
+        { label: "+ SystemMessage", code: 'model.invoke([\n    SystemMessage("Eres el asistente de la cafetería Nube. "\n                  "La tarta de la casa lleva nueces."),\n    HumanMessage("¿Qué lleva la tarta de la casa?"),\n])', out: "La tarta de la casa lleva nueces.", note: "SystemMessage da instrucciones y contexto: quién es, qué sabe y cómo debe responder. Suele ir el primero." },
+        { label: "+ AIMessage inventado", code: 'model.invoke([\n    SystemMessage("Eres el asistente de la cafetería Nube. "\n                  "La tarta de la casa lleva nueces."),\n    HumanMessage("¿Qué lleva el latte?"),\n    AIMessage("Latte -> café, leche"),   # escrito por ti\n    HumanMessage("¿Qué lleva la tarta de la casa?"),\n])', out: "Tarta de la casa -> nueces", note: "El modelo nunca dijo esa línea del latte: la escribiste tú. La toma como ejemplo y copia el formato. Esto se llama few-shot prompting." }],
+      points: ["<code>SystemMessage</code>: instrucciones y contexto. <code>HumanMessage</code>: el usuario. <code>AIMessage</code>: el modelo.", "Si pasas un simple texto a <code>invoke</code>, se convierte en un único <code>HumanMessage</code>.", "Puedes escribir tú los <code>AIMessage</code> para enseñar un patrón (<b>few-shot</b>)."] },
+  },
+  nimbo: {
+    en: { title: "The model has no memory", intro: "Every <code>invoke</code> starts from zero. A customer called Luis has just introduced himself. Ask “What's my name?” sending different lists and watch what Nimbo knows.",
+      tries: [
+        { label: "Only the new question", code: 'model.invoke([\n    HumanMessage("What\'s my name?"),\n])', out: "I don't know, you haven't told me your name.", note: "Luis said it a minute ago, but in another call. What isn't in this list never happened." },
+        { label: "The whole conversation", code: 'model.invoke([\n    HumanMessage("Hi, I\'m Luis."),\n    AIMessage("Nice to meet you, Luis."),\n    HumanMessage("What\'s my name?"),\n])', out: "Your name is Luis.", note: "Nimbo's “memory” is just you sending the conversation again." },
+        { label: "Without his first message", code: 'model.invoke([\n    AIMessage("Nice to meet you, Luis."),\n    HumanMessage("What\'s my name?"),\n])', out: "Your name is Luis.", note: "It still works: the model's reply also contained the name. A fact is available if any message in the list carries it." },
+        { label: "A very long history", code: "model.invoke(history)   # hundreds of messages", out: "Error: the conversation doesn't fit in the context window", note: "Everything you send is measured in tokens (roughly four characters each), and each model has a maximum: its context window. Go over it and the call can fail." }],
+      points: ["Each call is <b>independent</b>: the model only knows what is in the list you send.", "Memory = resending the history. That's why input tokens <b>grow every turn</b>.", "The model's own replies hold useful facts too, and they are often shorter.", "The <b>context window</b> is the maximum number of tokens that fit. Before sending, ask yourself: which messages does this question need?"] },
+    es: { title: "El modelo no tiene memoria", intro: "Cada <code>invoke</code> empieza de cero. Un cliente llamado Luis acaba de presentarse. Pregunta «¿Cómo me llamo?» enviando listas distintas y observa qué sabe Nimbo.",
+      tries: [
+        { label: "Solo la pregunta nueva", code: 'model.invoke([\n    HumanMessage("¿Cómo me llamo?"),\n])', out: "No lo sé, no me has dicho tu nombre.", note: "Luis lo dijo hace un minuto, pero en otra llamada. Lo que no está en esta lista nunca ocurrió." },
+        { label: "Toda la conversación", code: 'model.invoke([\n    HumanMessage("Hola, soy Luis."),\n    AIMessage("Encantado, Luis."),\n    HumanMessage("¿Cómo me llamo?"),\n])', out: "Te llamas Luis.", note: "La «memoria» de Nimbo eres tú, que vuelves a enviar la conversación." },
+        { label: "Sin su primer mensaje", code: 'model.invoke([\n    AIMessage("Encantado, Luis."),\n    HumanMessage("¿Cómo me llamo?"),\n])', out: "Te llamas Luis.", note: "Sigue funcionando: la respuesta del modelo también contenía el nombre. Un dato está disponible si lo lleva cualquier mensaje de la lista." },
+        { label: "Un historial larguísimo", code: "model.invoke(history)   # cientos de mensajes", out: "Error: la conversación no cabe en la ventana de contexto", note: "Todo lo que envías se mide en tokens (unos cuatro caracteres cada uno) y cada modelo tiene un máximo: su ventana de contexto. Si te pasas, la llamada puede fallar." }],
+      points: ["Cada llamada es <b>independiente</b>: el modelo solo sabe lo que hay en la lista que envías.", "Memoria = reenviar el historial. Por eso los tokens de entrada <b>crecen en cada turno</b>.", "Las respuestas del modelo también guardan datos útiles, y suelen ser más cortas.", "La <b>ventana de contexto</b> es el máximo de tokens que caben. Antes de enviar, pregúntate: ¿qué mensajes necesita esta pregunta?"] },
+  },
+  sol: {
+    en: { title: "Answering little by little", intro: "The answer takes the same time to finish, but waiting in front of a blank screen feels much longer. Compare both ways.",
+      tries: [
+        { label: "invoke", anim: "wait", code: 'print(model.invoke("Recommend a coffee").text)', out: "Try a cappuccino: espresso, hot milk and plenty of foam.", note: "Nothing… and then everything at once. Fine for a script, frustrating in a chat." },
+        { label: "stream", anim: "chunks", code: 'for chunk in model.stream("Recommend a coffee"):\n    print(chunk.text, end="", flush=True)', out: "Try a cappuccino: espresso, hot milk and plenty of foam.", note: "Each piece is an AIMessageChunk, and you show it as soon as it arrives." },
+        { label: "Adding the chunks", code: 'full = None\nfor chunk in model.stream("Recommend a coffee"):\n    full = chunk if full is None else full + chunk\n    print(full.text)', out: "Try\nTry a cappuccino\nTry a cappuccino: espresso, hot milk…", note: "Chunks can be added with +. At the end you have a whole message, and that is the one you save in the history." }],
+      points: ["<code>invoke</code> waits for the end; <code>stream</code> hands over the answer in pieces.", "<code>chunk + chunk</code> builds the complete message, ready for the history.", "Token usage usually arrives in one of the last chunks, and some servers don't send it."] },
+    es: { title: "Responder poco a poco", intro: "La respuesta tarda lo mismo en completarse, pero esperar ante una pantalla vacía se hace mucho más largo. Compara las dos formas.",
+      tries: [
+        { label: "invoke", anim: "wait", code: 'print(model.invoke("Recomiéndame un café").text)', out: "Prueba un capuchino: café expreso, leche caliente y mucha espuma.", note: "Nada… y de golpe, todo. Vale para un script, pero en un chat desespera." },
+        { label: "stream", anim: "chunks", code: 'for chunk in model.stream("Recomiéndame un café"):\n    print(chunk.text, end="", flush=True)', out: "Prueba un capuchino: café expreso, leche caliente y mucha espuma.", note: "Cada trozo es un AIMessageChunk, y lo muestras en cuanto llega." },
+        { label: "Sumar los chunks", code: 'full = None\nfor chunk in model.stream("Recomiéndame un café"):\n    full = chunk if full is None else full + chunk\n    print(full.text)', out: "Prueba\nPrueba un capuchino\nPrueba un capuchino: café expreso, leche…", note: "Los chunks se suman con +. Al final tienes un mensaje completo, y ese es el que guardas en el historial." }],
+      points: ["<code>invoke</code> espera hasta el final; <code>stream</code> entrega la respuesta por trozos.", "<code>chunk + chunk</code> construye el mensaje completo, listo para el historial.", "El gasto de tokens suele llegar en uno de los últimos chunks, y hay servidores que no lo envían."] },
+  },
+  teo: {
+    codes: [
+`answers = []
+for question in questions:          # 6
+    answers.append(model.invoke(question))`,
+`answers = model.batch(
+    questions,                      # 6
+    config={"max_concurrency": 3},
+)`,
+`answers = model.batch(
+    questions,                      # 6
+    config={"max_concurrency": 6},
+)`],
+    en: { title: "Many questions at once", intro: "Six customers ask at the same time, and none of the questions depends on another. Serve them in three ways and look at the clock and the errors.",
+      tries: [
+        { label: "One by one", out: "1 at a time -> 6 answered, 0 errors, 12 s", note: "Safe but slow: each customer waits for all the ones before." },
+        { label: "batch, 3 at a time", out: "3 at a time -> 6 answered, 0 errors, 4 s", note: "batch sends them in parallel and returns the answers in the same order as the questions. max_concurrency is how many are in flight at once." },
+        { label: "batch, 6 at a time", out: "6 at a time -> 4 answered, 2 errors: 429 Too Many Requests", note: "Too many for this free server. A 429 is not a bug in your question: it means “slow down”. You have to wait and try again, so rushing made it slower." }],
+      points: ["<code>batch</code> is for <b>independent</b> questions. It keeps their order.", "<code>max_concurrency</code> limits how many run at once.", "A <b>429</b> means the server is asking you to slow down. <code>max_retries</code> retries for you, but waiting costs time.", "Finding the limit: start low, go up while there are no errors, and <b>come down if they appear</b>. A busy server may lower its limit."] },
+    es: { title: "Muchas preguntas a la vez", intro: "Seis clientes preguntan al mismo tiempo, y ninguna pregunta depende de otra. Atiéndelos de tres formas y fíjate en el reloj y en los errores.",
+      tries: [
+        { label: "De una en una", out: "De 1 en 1 -> 6 respondidas, 0 errores, 12 s", note: "Seguro pero lento: cada cliente espera a todos los anteriores." },
+        { label: "batch, de 3 en 3", out: "De 3 en 3 -> 6 respondidas, 0 errores, 4 s", note: "batch las envía en paralelo y devuelve las respuestas en el mismo orden que las preguntas. max_concurrency es cuántas hay en marcha a la vez." },
+        { label: "batch, las 6 a la vez", out: "6 a la vez -> 4 respondidas, 2 errores: 429 Too Many Requests", note: "Demasiadas para este servidor gratuito. Un 429 no es un fallo de tu pregunta: significa «ve más despacio». Toca esperar y reintentar, así que correr salió más lento." }],
+      points: ["<code>batch</code> es para preguntas <b>independientes</b>. Mantiene su orden.", "<code>max_concurrency</code> limita cuántas van a la vez.", "Un <b>429</b> es el servidor pidiéndote que vayas más despacio. <code>max_retries</code> reintenta por ti, pero esperar cuesta tiempo.", "Para encontrar el límite: empieza bajo, sube mientras no haya errores y <b>baja si aparecen</b>. Un servidor ocupado puede reducir su límite."] },
+  },
+};
+const PAGES = Object.keys(LESSONS);
+
+/* Combate 1: conversación. FACTS dice qué dato contiene cada mensaje. */
+const LIMIT = 100;
+const FACTS = { sys: ["menu"], h1: ["name", "allergy"], a1: ["name"], a2: ["name"], a4: ["allergy", "menu"] };
+const NEEDS = [[], ["name"], [], ["allergy", "menu"], ["name", "allergy", "menu"]];
+const TALK = {
+  en: {
+    sys: "You are the assistant at Café Cloud. The house cake contains walnuts.",
+    h1: "Hi, I'm Ana. I'm allergic to walnuts.", a1: "Hi Ana! Noted.",
+    h2: "What's my name?", a2: "Your name is Ana.",
+    h3: "What a morning: it rained, I missed the bus, I forgot my umbrella, the cat hid my keys and the lift was broken. I need a coffee!", a3: "What a day! One coffee coming up.",
+    h4: "I'd like the house cake. Can I eat it?", a4: "Skip the house cake: it has walnuts and you're allergic.",
+    h5: "Recap: my name, my allergy and the cake I should avoid.", a5: "You're Ana, you're allergic to walnuts, and you should avoid the house cake.",
+    miss: { name: "I don't know, you haven't told me your name.", allergy: "Of course! Enjoy it.", menu: "I don't know that cake, sorry." }, miss5: "I'm missing some of that information.",
+  },
+  es: {
+    sys: "Eres el asistente de la cafetería Nube. La tarta de la casa lleva nueces.",
+    h1: "Hola, soy Ana. Tengo alergia a las nueces.", a1: "¡Hola, Ana! Anotado.",
+    h2: "¿Cómo me llamo?", a2: "Te llamas Ana.",
+    h3: "Vaya mañana: ha llovido, perdí el autobús, olvidé el paraguas, el gato escondió las llaves y no iba el ascensor. ¡Necesito un café!", a3: "¡Menudo día! Marchando un café.",
+    h4: "Quiero la tarta de la casa. ¿Puedo comerla?", a4: "Evita la tarta de la casa: lleva nueces y tienes alergia.",
+    h5: "Resume: mi nombre, mi alergia y la tarta que debo evitar.", a5: "Te llamas Ana, tienes alergia a las nueces y debes evitar la tarta de la casa.",
+    miss: { name: "No lo sé, no me has dicho tu nombre.", allergy: "¡Claro! Que aproveche.", menu: "No conozco esa tarta, lo siento." }, miss5: "Me falta parte de esa información.",
+  },
+};
+/* Combate 2: límite oculto, que baja cuando ya hay RUSH respuestas. */
+const TOTAL = 18, WINDOWS = 8, RUSH = 12;
+const serverLimit = done => done < RUSH ? 4 : 2;
+
+const CODE = {
+  amnesia: `from langchain.messages import HumanMessage, SystemMessage
+from book import create_model
+
+model = create_model()
+history = [SystemMessage("…")]
+
+while True:
+    history.append(HumanMessage(input("> ")))
+    response = model.invoke(history)  # the whole list, every time
+    history.append(response)
+    print(response.text)`,
+  e429: `from book import create_model
+
+model = create_model(max_retries=6)
+answers = model.batch(
+    questions,
+    config={"max_concurrency": 2},
+)`,
+};
+
+/* ------------------------------------------------------------------
+   Utilidades y estado
+------------------------------------------------------------------- */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+};
+let lang = "en";
+const t = k => I18N[lang][k];
+const estTokens = s => Math.ceil(s.length / 4) + 4;  // misma estimación que index.html
+const REPO_BASE = (() => {
+  if (!location.hostname.endsWith(".github.io")) return "../";
+  const user = location.hostname.split(".")[0];
+  const parts = location.pathname.split("/").filter(Boolean);
+  return `https://github.com/${user}/${parts.length > 1 ? parts[0] : user + ".github.io"}/blob/main/`;
+})();
+const CHAPTER = REPO_BASE + "chapters/01-models-and-messages/";
+
+const progress = {};  // id de personaje -> true cuando ya se ha completado su parte
+try { Object.assign(progress, JSON.parse(store.get("game-story"))); } catch {}
+const save = () => store.set("game-story", JSON.stringify(progress));
+const currentId = () => QUEST.find(id => !progress[id]);
+const escHTML = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/* ------------------------------------------------------------------
+   Pixel art propio, dibujado al cargar (sin imágenes externas)
+------------------------------------------------------------------- */
+const HEAD = {
+  down: ["................", ".....HHHHHH.....", "....HHHHHHHH....", "....HHHHHHHH....", "....HSSSSSSH....", "....SSESSESS....", "....SSESSESS....", ".....SSSSSS....."],
+  up:   ["................", ".....HHHHHH.....", "....HHHHHHHH....", "....HHHHHHHH....", "....HHHHHHHH....", "....HHHHHHHH....", "....HHHHHHHH....", ".....HHHHHH....."],
+  right:["................", ".....HHHHHH.....", "....HHHHHHHH....", "....HHHHHHHH....", "....HHHSSSSS....", "....HHSSSESS....", "....HHSSSESS....", ".....SSSSSS....."],
+};
+const BODY = ["....CCCCCCCC....", "...CCCCCCCCCC...", "...SCCCCCCCCS...", "...SCCCCCCCCS...", "....PPPPPPPP...."];
+const LEGS = [
+  ["....PPP..PPP....", "....PPP..PPP....", "....BBB..BBB...."],
+  ["....PPP..PPP....", "....BBB..PPP....", ".........BBB...."],
+  ["....PPP..PPP....", "....PPP..PPP....", "....BBB..BBB...."],
+  ["....PPP..PPP....", "....PPP..BBB....", "....BBB........."],
+];
+const MOBS = {
+  ghost: { pal: { G: "#d9d3f2", g: "#a99fd6", E: "#2a2440" }, frames: [
+    ["................", ".....GGGGGG.....", "...GGGGGGGGGG...", "..GGGGGGGGGGGG..", "..GGGGGGGGGGGG..", "..GGEEGGGGEEGG..", "..GGEEGGGGEEGG..", "..GGGGGGGGGGGG..", "..GGGGGEEGGGGG..", "..GGGGGEEGGGGg..", "..GGGGGGGGGGGg..", "..GGGGGGGGGGgg..", "..GGGGGGGGGGgg..", "..GGgGGGgGGGgg..", "..G..GG..GG..g..", "................"],
+    ["................", "................", ".....GGGGGG.....", "...GGGGGGGGGG...", "..GGGGGGGGGGGG..", "..GGGGGGGGGGGG..", "..GGEEGGGGEEGG..", "..GGEEGGGGEEGG..", "..GGGGGGGGGGGG..", "..GGGGGEEGGGGg..", "..GGGGGEEGGGGg..", "..GGGGGGGGGGgg..", "..GGGGGGGGGGgg..", "..GGGGgGGGgGgg..", "...GG..GG..Gg...", "................"] ] },
+  robot: { pal: { R: "#d4493a", r: "#96281f", E: "#ffe27a", K: "#2a1b1b", W: "#c9ced6" }, frames: [
+    [".......WW.......", ".......WW.......", "...RRRRRRRRRR...", "...RKKKKKKKKR...", "...RKEEKKEEKR...", "...RKEEKKEEKR...", "...RKKKKKKKKR...", "...RRRRRRRRRR...", ".....WWWWWW.....", "..RRRRRRRRRRRR..", "..RrRKKKKKKRrR..", "..WrREKEKEKRrW..", "..WrRRRRRRRRrW..", "...rrrrrrrrrr...", "....KKK..KKK....", "...KKKK..KKKK..."],
+    [".......EE.......", ".......WW.......", "...RRRRRRRRRR...", "...RKKKKKKKKR...", "...RKKKKKKKKR...", "...RKEEKKEEKR...", "...RKKKKKKKKR...", "...RRRRRRRRRR...", ".....WWWWWW.....", "..RRRRRRRRRRRR..", "..RrRKKKKKKRrR..", "..WrRKEKEKERrW..", "..WrRRRRRRRRrW..", "...rrrrrrrrrr...", "....KKK..KKK....", "...KKKK..KKKK..."] ] },
+};
+MOBS.nimbo = { pal: { R: "#5b9bd8", r: "#3a6fa6", E: "#d9f6ff", K: "#1d2a3c", W: "#dfe6ee" }, frames: MOBS.robot.frames };
+function drawPixels(ctx, rows, pal, ox, oy, flip) {
+  rows.forEach((row, y) => [...row].forEach((c, x) => {
+    if (!pal[c]) return;
+    ctx.fillStyle = pal[c]; ctx.fillRect(ox + (flip ? 15 - x : x), oy + y, 1, 1);
+  }));
+}
+function makeCanvas(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+const DIR_ROW = { down: 0, up: 1, right: 2, left: 3 };
+function personSheet(pal) {  // 64x64: 4 direcciones x 4 cuadros
+  const c = makeCanvas(64, 64), ctx = c.getContext("2d"), p = { E: "#1c1c24", B: "#17171c", ...pal };
+  for (const [dir, row] of Object.entries(DIR_ROW))
+    LEGS.forEach((legs, f) => drawPixels(ctx, [...HEAD[dir === "left" ? "right" : dir], ...BODY, ...legs], p, f * 16, row * 16, dir === "left"));
+  return `url(${c.toDataURL()})`;
+}
+function mobSheet({ pal, frames }) {
+  const c = makeCanvas(32, 16), ctx = c.getContext("2d");
+  frames.forEach((f, i) => drawPixels(ctx, f, pal, i * 16, 0));
+  return `url(${c.toDataURL()})`;
+}
+const SHEETS = { player: personSheet({ H: "#3a2a1c", S: "#d9a074", C: "#2f8f6b", P: "#34466e" }) };
+for (const [id, n] of Object.entries(NPCS)) SHEETS[id] = n.mob ? mobSheet(MOBS[n.mob]) : personSheet(n.pal);
+
+function drawMap() {
+  const c = $("#map"); c.width = MAP[0].length * 16; c.height = MAP.length * 16;
+  const ctx = c.getContext("2d");
+  MAP.forEach((row, y) => [...row].forEach((k, x) => {
+    const r = (col, a, b, w, h) => { ctx.fillStyle = col; ctx.fillRect(x * 16 + a, y * 16 + b, w, h); };
+    r((x + y) % 2 ? "#b9c0c9" : "#c2c9d1", 0, 0, 16, 16);
+    if (k === "#" || k === "W" || k === "G") {
+      const face = MAP[y + 1] && !"#WG".includes(MAP[y + 1][x]);
+      r("#39435c", 0, 0, 16, 16);
+      if (face) { r("#66738f", 0, 5, 16, 11); r("#4c5874", 0, 14, 16, 2); }
+      if (k === "W") { r("#e8f3fa", 1, 6, 14, 7); r("#8fc4e3", 2, 7, 12, 5); r("#e8f3fa", 7, 7, 1, 5); }
+      if (k === "G") { r("#a8672f", 2, 0, 14, 16); r("#7c4a1f", 4, 2, 10, 12); r("#ffd76a", 5, 8, 2, 2); }
+    } else if (k === "D") {
+      r("#8a5a33", 0, 5, 16, 9); r("#a97243", 0, 3, 16, 7); r("#2b2f3a", 4, 0, 8, 6); r("#7fd0ff", 5, 1, 6, 4);
+    } else if (k === "T") {
+      r("#4a3560", 0, 5, 16, 10); r("#644a80", 0, 3, 16, 7); r("#1b1f28", 2, 0, 12, 8); r("#58e08a", 3, 1, 10, 5); r("#1b1f28", 5, 3, 5, 1); r("#d8dce2", 4, 8, 8, 1);
+    } else if (k === "R") {
+      r("#7d5c9e", 0, 0, 16, 16); r("#8f6db1", 0, 2, 16, 11);
+    } else if (k === "P") {
+      r("#a5553a", 5, 10, 6, 5); r("#2f7d43", 3, 3, 10, 7); r("#46a35d", 5, 1, 5, 6);
+    } else if (k === "S") {
+      r("#1f2430", 1, 0, 14, 15); for (let i = 0; i < 4; i++) { r("#39425a", 3, 2 + i * 3, 10, 2); r(i % 2 ? "#6fd67f" : "#ffb454", 11, 2 + i * 3, 1, 1); }
+    } else if (k === "C") {
+      r("#8a5a33", 0, 8, 16, 7); r("#d8dce2", 3, 1, 10, 9); r("#2b2f3a", 5, 4, 6, 6); r("#ffffff", 7, 7, 2, 3);
+    }
+  }));
+}
+
+/* ------------------------------------------------------------------
+   Mundo: movimiento por casillas, cámara y diálogos
+------------------------------------------------------------------- */
+const VIEW_W = 11, VIEW_H = 8, STEP_MS = 180, TURN_MS = 80;
+const DELTA = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+const START = { x: 6, y: 5, dir: "up" };
+const player = { ...START };
+const calmMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let tile = 32, menu = false, talk = null, lesson = null, battle = null, lab = null;
+// Movimiento: teclas pulsadas, un toque en espera, el paso en curso y el tiempo de giro.
+let held = [], queued = null, walk = null, turnLeft = 0, foot = 0, raf = 0, last = 0;
+
+const npcAt = (x, y) => Object.keys(NPCS).find(id => NPCS[id].x === x && NPCS[id].y === y);
+const isFree = (x, y) => ".R".includes(MAP[y]?.[x] || "#") && !npcAt(x, y);
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const busy = () => menu || talk || lesson || battle || lab || $("#notebook").open;
+const stopInput = () => { held = []; queued = null; turnLeft = 0; };
+
+/* Cada píxel del dibujo ocupa un número entero de píxeles de pantalla: así no tiembla al moverse. */
+const dpr = () => window.devicePixelRatio || 1;
+const snap = v => Math.round(v * tile * dpr()) / dpr();
+const moveTo = (el, x, y) => { el.style.transform = `translate(${snap(x)}px, ${snap(y)}px)`; };
+
+function layout() {
+  const room = clamp(($("main").clientWidth - 32) / VIEW_W, 24, 56);
+  tile = Math.max(1, Math.floor(room * dpr() / 16)) * 16 / dpr();
+  const vp = $("#viewport");
+  vp.style.setProperty("--t", tile + "px");
+  vp.style.width = tile * VIEW_W + "px"; vp.style.height = tile * VIEW_H + "px";
+  $("#map").style.width = tile * MAP[0].length + "px"; $("#map").style.height = tile * MAP.length + "px";
+  $$("#npcs .actor").forEach(el => moveTo(el, +el.dataset.x, +el.dataset.y));
+  draw();
+}
+/* Personaje, piernas y cámara salen de la misma posición y se dibujan en el mismo fotograma. */
+function draw() {
+  const p = walk && !calmMotion.matches ? walk.ms / STEP_MS : 1;
+  const x = walk ? walk.x + (player.x - walk.x) * p : player.x, y = walk ? walk.y + (player.y - walk.y) * p : player.y;
+  moveTo($("#player"), x, y);
+  moveTo($("#plane"), -clamp(x - (VIEW_W - 1) / 2, 0, MAP[0].length - VIEW_W), -clamp(y - VIEW_H / 2, 0, MAP.length - VIEW_H));
+  const legs = p < .6 ? (foot ? 1 : 3) : 0;  // un pie por casilla
+  $("#player .sprite").style.backgroundPosition = `${legs * 100 / 3}% ${DIR_ROW[player.dir] * 100 / 3}%`;
+}
+function renderNpcs() {
+  $("#npcs").innerHTML = Object.entries(NPCS).map(([id, n]) => {
+    const mark = id === currentId() ? "!" : progress[id] && n.boss ? "✓" : "";
+    return `<div class="actor" data-id="${id}" data-x="${n.x}" data-y="${n.y}"><div class="sprite${n.mob ? " mob" : ""}"></div>${mark ? `<span class="mark">${mark}</span>` : ""}</div>`;
+  }).join("") + (labPending() ? `<div class="actor spot" data-x="7.5" data-y="1"><span class="mark">!</span></div>` : "");
+  $$("#npcs [data-id]").forEach(el => { $(".sprite", el).style.backgroundImage = SHEETS[el.dataset.id]; });
+  layout();
+}
+function renderGoal() {
+  const id = currentId();
+  $("#goal").innerHTML = id ? t("goals")[id] : t("goalEnd")(CHAPTER + "exercise/TASK.md");
+  if (labPending()) $("#goal").innerHTML += `<br><span class="muted">${t("labNew")}</span>`;
+  $("#nbBtn").textContent = `${t("notebook")} ${PAGES.filter(p => progress[p]).length}/${PAGES.length}`;
+}
+function frame(now) {
+  raf = 0;
+  const dt = clamp(now - last, 0, 50); last = now;
+  let carry = 0;  // lo que sobra de un paso pasa al siguiente: velocidad constante
+  if (walk && (walk.ms += dt) >= STEP_MS) { carry = walk.ms - STEP_MS; walk = null; }
+  turnLeft -= dt;
+  if (!walk) nextStep(carry);
+  draw();
+  if (walk || turnLeft > 0 || (held.length && !busy())) raf = requestAnimationFrame(frame);
+}
+function nextStep(carry) {
+  if (busy()) return stopInput();
+  if (turnLeft > 0) return;
+  const dir = queued || held[held.length - 1];
+  queued = null;
+  if (!dir) return;
+  player.dir = dir;
+  const x = player.x + DELTA[dir][0], y = player.y + DELTA[dir][1];
+  if (!isFree(x, y)) return;
+  walk = { x: player.x, y: player.y, ms: carry }; foot = 1 - foot;
+  player.x = x; player.y = y;
+}
+function press(dir) {
+  if (held.includes(dir)) return;
+  held.push(dir);
+  if (!walk && dir !== player.dir) { player.dir = dir; turnLeft = TURN_MS; queued = null; }  // toque corto: solo girar
+  else queued = dir;  // un toque nunca se pierde, aunque llegue a mitad de paso
+  if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+}
+function release(dir) { held = held.filter(d => d !== dir); }
+
+function interact() {
+  if (talk) return advance();
+  if (busy()) return;
+  const [dx, dy] = DELTA[player.dir], x = player.x + dx, y = player.y + dy;
+  const id = npcAt(x, y);
+  if (id) {
+    talk = { id, i: 0, state: progress[id] ? "after" : id === currentId() ? "now" : "early" };
+    if (!NPCS[id].mob) { // el personaje se gira hacia ti
+      const row = DIR_ROW[{ up: "down", down: "up", left: "right", right: "left" }[player.dir]];
+      $(`#npcs [data-id="${id}"] .sprite`).style.backgroundPositionY = `${row * 100 / 3}%`;
+    }
+  } else if (MAP[y]?.[x] === "T") return openLab();
+  else if (MAP[y]?.[x] === "G") talk = { id: "door", i: 0, open: progress.ana };
+  else return;
+  stopInput(); renderDialog(true);
+}
+function talkLines() {
+  if (talk.id === "door") return DOOR[talk.open ? "open" : "locked"][lang];
+  if (talk.id === "pc") return PC[lang];
+  const lines = NPCS[talk.id][lang];
+  if (talk.id === "ana" && talk.state === "early" && progress.amnesia) return lines.mid;
+  return lines[talk.state] || [t("early")(NPCS[currentId()].name)];
+}
+function advance() {
+  if (talk.i < talkLines().length - 1) { talk.i++; return renderDialog(true); }
+  const { id, state } = talk;
+  if (state === "now") {
+    if (LESSONS[id]) return startLesson(id);
+    if (NPCS[id].boss) return startBattle(id);
+    progress[id] = true; save();
+  }
+  closeTalk();
+}
+function closeTalk() { talk = null; renderNpcs(); renderGoal(); renderDialog(); $("#viewport").focus({ preventScroll: true }); }
+function renderDialog(focus) {
+  const box = $("#dialog");
+  if (!talk) { box.innerHTML = `<p class="muted">${t(matchMedia("(pointer: coarse)").matches ? "idleTouch" : "idle")}</p>`; return; }
+  const { id, state } = talk, lines = talkLines(), end = talk.i === lines.length - 1, boss = NPCS[id]?.boss, now = state === "now";
+  const main = !end ? "next" : now && LESSONS[id] ? "learn" : now && boss ? "fight" : "close";
+  const extra = !end ? "" : now && boss ? "later" : state === "after" && boss ? "rematch" : state === "after" && LESSONS[id] ? "review" : "";
+  box.innerHTML = `${NPCS[id] ? `<b>${NPCS[id].name}</b>` : ""}<p>${lines[talk.i]}</p>
+    <div class="row"><button class="btn primary" id="dlgNext">${t(main)}</button>
+    ${extra ? `<button class="btn" id="dlgExtra">${t(extra)}</button>` : ""}</div>`;
+  $("#dlgNext").onclick = advance;
+  if (extra) $("#dlgExtra").onclick = extra === "later" ? closeTalk : () => extra === "review" ? startLesson(id) : startBattle(id);
+  if (focus) $("#dlgNext").focus({ preventScroll: true });
+}
+
+/* ------------------------------------------------------------------
+   Lecciones: probar cada opción, ver qué pasa y apuntarlo en el cuaderno
+------------------------------------------------------------------- */
+let outTimer = 0;
+function showScreen(name) { ["world", "lesson", "battle", "lab"].forEach(s => { $("#" + s).hidden = s !== name; }); $("#keys").hidden = name === "world" || name === "lab"; }
+const tryCode = (id, i) => LESSONS[id][lang].tries[i].code || LESSONS[id].codes?.[i];
+const pointsHTML = id => `<ul class="points">${LESSONS[id][lang].points.map(p => `<li>${p}</li>`).join("")}</ul>`;
+
+function startLesson(id) {
+  talk = null; stopInput();
+  lesson = { id, cur: -1, seen: new Set(progress[id] ? LESSONS[id][lang].tries.keys() : []) };
+  showScreen("lesson"); renderLesson(); $("[data-try]").focus({ preventScroll: true }); scrollTo(0, 0);
+}
+function endLesson(done) {
+  clearInterval(outTimer);
+  if (done) { progress[lesson.id] = true; save(); }
+  lesson = null; showScreen("world"); closeTalk();
+}
+function renderLesson() {
+  clearInterval(outTimer);
+  const { id, cur, seen } = lesson, L = LESSONS[id][lang], T = L.tries[cur], all = seen.size === L.tries.length, code = T && tryCode(id, cur);
+  const el = $("#lesson");
+  el.innerHTML = `<div class="lesson-head"><div class="sprite${NPCS[id].mob ? " mob" : ""}"></div><div><span class="muted">${NPCS[id].name}</span><h2 tabindex="-1">${L.title}</h2></div></div>
+    <p>${L.intro}</p>
+    <div class="row tries" role="group" aria-label="${t("tryIt")}">${L.tries.map((x, i) => `<button class="btn${seen.has(i) ? " seen" : ""}" data-try="${i}" aria-pressed="${i === cur}">${x.label}</button>`).join("")}</div>
+    ${code ? `<pre>${escHTML(code)}</pre>` : ""}
+    <div class="out" aria-live="polite">${!T ? `<span class="muted">${t("pickOne")}</span>` : `${T.out ? `<span class="muted">${t("simulated")}</span><pre id="out"></pre>` : ""}<p style="margin:${T.out ? "10px" : "0"} 0 0">${escHTML(T.note)}</p>`}</div>
+    ${all ? `<h2>${t("learned")}</h2>${pointsHTML(id)}` : ""}
+    <div class="row"><button class="btn primary" id="lsDone" ${all ? "" : "disabled"}>${all ? t(progress[id] ? "backGame" : "saveNote") : t("seenOf")(seen.size, L.tries.length)}</button>
+      ${progress[id] ? "" : `<button class="btn" id="lsLeave">${t("later")}</button>`}</div>`;
+  $(".sprite", el).style.backgroundImage = SHEETS[id];
+  if (T?.out) playOutput($("#out"), T);
+  $$("[data-try]", el).forEach(b => b.onclick = () => {
+    lesson.cur = +b.dataset.try; lesson.seen.add(lesson.cur);
+    renderLesson(); $(`[data-try="${lesson.cur}"]`).focus({ preventScroll: true });
+  });
+  $("#lsDone").onclick = () => endLesson(true);
+  if ($("#lsLeave")) $("#lsLeave").onclick = () => endLesson(false);
+}
+/* invoke y stream tardan lo mismo; lo que cambia es cuándo empiezas a ver algo. */
+function playOutput(el, { out, anim }) {
+  if (!anim) { el.textContent = out; return; }
+  const words = out.split(/(?<= )/); let n = 0;
+  el.textContent = "…";
+  outTimer = setInterval(() => {
+    n++;
+    if (anim === "chunks" || n === words.length) el.textContent = words.slice(0, n).join("");
+    if (n === words.length) clearInterval(outTimer);
+  }, 220);
+}
+
+/* ------------------------------------------------------------------
+   Simulador de Python: un intérprete pequeño para las prácticas. Entiende el Python
+   básico y una versión simulada de LangChain. No usa eval ni llama a ningún modelo real.
+------------------------------------------------------------------- */
+const L2 = (en, es) => lang === "es" ? es : en;
+class PyError extends Error { constructor(type, msg, line) { super(msg); this.type = type; this.line = line; } }
+const KEYWORDS = "and as assert async await break class continue def del elif else except False finally for from global if import in is lambda None nonlocal not or pass raise return True try while with yield".split(" ");
+const STRING_RE = /([fFrRbBuU]{0,2})("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\[\s\S]|[^"\\\n])*"|'(?:\\[\s\S]|[^'\\\n])*')/y;
+
+function pyTokens(src, line = 1) {
+  const out = [], indents = [0], open = [];
+  let i = 0, bol = true;
+  const match = re => { re.lastIndex = i; return re.exec(src); };
+  const add = (k, v, extra) => out.push({ k, v, line, ...extra });
+  while (i < src.length) {
+    if (bol && !open.length) {
+      const w = match(/[ \t]*/y)[0], rest = src[i + w.length];
+      if (rest === undefined) break;
+      if (rest === "\n" || rest === "#") { const n = src.indexOf("\n", i); if (n < 0) break; i = n + 1; line++; continue; }
+      const width = w.replace(/\t/g, "    ").length;
+      i += w.length; bol = false;
+      if (width > indents[indents.length - 1]) { indents.push(width); add("indent"); }
+      while (width < indents[indents.length - 1]) { indents.pop(); add("dedent"); }
+      if (width !== indents[indents.length - 1]) throw new PyError("IndentationError", "unindent does not match any outer indentation level", line);
+    }
+    const c = src[i]; let m;
+    if (c === "\n") { if (!open.length) { add("nl"); bol = true; } line++; i++; }
+    else if (c === " " || c === "\t") i++;
+    else if (c === "\\" && src[i + 1] === "\n") { i += 2; line++; }
+    else if (c === "#") { while (i < src.length && src[i] !== "\n") i++; }
+    else if ((m = match(STRING_RE))) {
+      const q = m[2].startsWith('"""') || m[2].startsWith("'''") ? 3 : 1, pre = m[1].toLowerCase(), raw = m[2].slice(q, -q);
+      add("str", pre.includes("r") ? raw : raw.replace(/\\(\n|[\s\S])/g, (all, e) => ({ n: "\n", t: "\t", "\n": "", "\\": "\\", "'": "'", '"': '"' })[e] ?? all), { f: pre.includes("f") });
+      line += m[0].split("\n").length - 1; i += m[0].length;
+    }
+    else if (c === '"' || c === "'") throw new PyError("SyntaxError", `unterminated string literal (detected at line ${line})`, line);
+    else if ((m = match(/\d[\d_]*(\.\d+)?/y))) { add("num", +m[0].replace(/_/g, "")); i += m[0].length; }
+    else if ((m = match(/[\p{L}_][\p{L}\p{N}_]*/uy))) { add(KEYWORDS.includes(m[0]) ? "kw" : "name", m[0]); i += m[0].length; }
+    else if ((m = match(/\*\*|\/\/|==|!=|<=|>=|->|\+=|-=|\*=|\/=|[-+*/%<>=()[\]{},:.@|;]/y))) {
+      if ("([{".includes(c)) open.push({ c, line });
+      if (")]}".includes(c)) {
+        const o = open.pop();
+        if (!o) throw new PyError("SyntaxError", `unmatched '${c}'`, line);
+        if ("([{".indexOf(o.c) !== ")]}".indexOf(c)) throw new PyError("SyntaxError", `closing parenthesis '${c}' does not match opening parenthesis '${o.c}'`, line);
+      }
+      add("op", m[0]); i += m[0].length;
+    }
+    else throw new PyError("SyntaxError", `invalid character '${c}'`, line);
+  }
+  if (open.length) throw new PyError("SyntaxError", `'${open[open.length - 1].c}' was never closed`, open[open.length - 1].line);
+  if (out.length && out[out.length - 1].k !== "nl") add("nl");
+  while (indents.pop() > 0) add("dedent");
+  add("end");
+  return out;
+}
+
+const unsupported = (what, line) => new PyError("SimulatorLimit", L2(`this simulator does not support ${what}`, `este simulador no admite ${what}`), line);
+
+function pyParse(tokens) {
+  let p = 0;
+  const peek = () => tokens[p], is = v => (peek().k === "op" || peek().k === "kw") && peek().v === v;
+  const bad = (msg = "invalid syntax") => { throw new PyError("SyntaxError", msg, peek().k === "end" || peek().k === "dedent" ? tokens[Math.max(0, p - 1)].line : peek().line); };
+  const eat = v => is(v) && !!tokens[p++], need = v => eat(v) || bad(`expected '${v}'`);
+  const name = () => peek().k === "name" ? tokens[p++].v : bad();
+  const node = (k, props) => ({ k, line: peek().line, ...props });
+
+  function block() {
+    need(":");
+    if (peek().k !== "nl") return simpleLine();
+    const line = peek().line; p++;
+    if (peek().k !== "indent") throw new PyError("IndentationError", "expected an indented block", peek().k === "end" ? line : peek().line);
+    p++; const body = [];
+    while (peek().k !== "dedent") body.push(...statement());
+    p++; return body;
+  }
+  function simpleLine() {
+    const list = [simple()];
+    while (eat(";")) if (peek().k !== "nl") list.push(simple());
+    if (peek().k !== "nl") bad();
+    p++; return list;
+  }
+  function statement() {
+    if (peek().k === "indent") throw new PyError("IndentationError", "unexpected indent", peek().line);
+    const n = node("");
+    if (eat("if")) { n.k = "if"; n.test = expr(); n.body = block(); n.other = is("elif") ? (tokens[p] = { ...tokens[p], v: "if" }, statement()) : eat("else") ? block() : []; return [n]; }
+    if (eat("while")) return [{ ...n, k: "while", test: expr(), body: block() }];
+    if (eat("for")) { const target = targets(); need("in"); return [{ ...n, k: "for", target, iter: exprList(), body: block() }]; }
+    if (eat("def")) {
+      const fn = name(), params = []; need("(");
+      while (!is(")")) { const q = { name: name() }; if (eat(":")) expr(); if (eat("=")) q.def = expr(); params.push(q); if (!eat(",")) break; }
+      need(")"); if (eat("->")) expr();
+      return [{ ...n, k: "def", name: fn, params, body: block() }];
+    }
+    if (eat("try")) {
+      n.k = "try"; n.body = block(); n.handlers = []; n.final = [];
+      while (eat("except")) { const h = { type: null }; if (!is(":")) { h.type = expr(); if (eat("as")) h.as = name(); } h.body = block(); n.handlers.push(h); }
+      if (eat("finally")) n.final = block(); else if (!n.handlers.length) bad("expected 'except' or 'finally' block");
+      return [n];
+    }
+    for (const w of ["class", "with", "async", "@"]) if (is(w)) throw unsupported(`"${w}"`, peek().line);
+    return simpleLine();
+  }
+  function simple() {
+    const n = node("");
+    if (eat("pass")) return { ...n, k: "pass" };
+    if (eat("break")) return { ...n, k: "break" };
+    if (eat("continue")) return { ...n, k: "continue" };
+    if (eat("return")) return { ...n, k: "return", value: peek().k === "nl" ? null : exprList() };
+    if (eat("raise")) return { ...n, k: "raise", value: peek().k === "nl" ? null : expr() };
+    if (eat("assert")) return { ...n, k: "assert", test: expr(), msg: eat(",") ? expr() : null };
+    const dotted = () => { let s = name(); while (eat(".")) s += "." + name(); return s; };
+    if (eat("from")) {
+      const mod = dotted(), names = []; need("import"); const paren = eat("(");
+      do { if (paren && is(")")) break; const from = name(); names.push([from, eat("as") ? name() : from]); } while (eat(","));
+      if (paren) need(")");
+      return { ...n, k: "from", mod, names };
+    }
+    if (eat("import")) return { ...n, k: "import", mod: dotted() };
+    for (const w of ["global", "nonlocal", "del", "yield", "await"]) if (is(w)) throw unsupported(`"${w}"`, peek().line);
+    const left = exprList();
+    if (eat(":")) { expr(); if (!is("=")) return { ...n, k: "pass" }; }
+    for (const op of ["+=", "-=", "*=", "/="]) if (eat(op)) return { ...n, k: "aug", op: op[0], target: checkTarget(left), value: exprList() };
+    if (!is("=")) return { ...n, k: "expr", value: left };
+    const chain = [left]; while (eat("=")) chain.push(exprList());
+    const value = chain.pop();
+    return { ...n, k: "assign", targets: chain.map(checkTarget), value };
+  }
+  function checkTarget(x) {
+    if (x.k === "tuple" || x.k === "list") x.items.forEach(checkTarget);
+    else if (!["name", "attr", "index"].includes(x.k)) throw new PyError("SyntaxError", "cannot assign to this expression here. Maybe you meant '==' instead of '='?", x.line);
+    return x;
+  }
+  function targets() {
+    const n = node("tuple", { items: [] }), paren = eat("(");
+    do n.items.push(node("name", { name: name() })); while (eat(","));
+    if (paren) need(")");
+    return n.items.length === 1 ? n.items[0] : n;
+  }
+  function exprList() {
+    const n = node("tuple"), first = expr();
+    if (!is(",")) return first;
+    n.items = [first];
+    while (eat(",")) { if (peek().k === "nl" || is("=") || is(")")) break; n.items.push(expr()); }
+    return n;
+  }
+  function expr() {
+    if (is("lambda")) throw unsupported('"lambda"', peek().line);
+    const a = binary(0);
+    if (!is("if")) return a;
+    const n = node("cond"); p++; n.test = binary(0); need("else"); n.yes = a; n.no = expr(); return n;
+  }
+  const LEVELS = [["or"], ["and"], null, ["==", "!=", "<", ">", "<=", ">=", "in", "not", "is"], ["+", "-"], ["*", "/", "//", "%"]];
+  function binary(l) {
+    if (l === 2) { const n = node("not"); return eat("not") ? { ...n, value: binary(2) } : binary(3); }
+    if (l === LEVELS.length) return unary();
+    let a = binary(l + 1);
+    for (;;) {
+      const n = node("bin"), op = LEVELS[l].find(is);
+      if (!op) return a;
+      p++; n.op = op;
+      if (op === "not") { need("in"); n.op = "not in"; }
+      if (op === "is" && eat("not")) n.op = "is not";
+      a = { ...n, a, b: binary(l + 1) };
+    }
+  }
+  function unary() {
+    const n = node("neg");
+    if (eat("-")) return { ...n, value: unary() };
+    let a = postfix();
+    if (is("**")) { const m = node("bin", { op: "**" }); p++; a = { ...m, a, b: unary() }; }
+    return a;
+  }
+  function postfix() {
+    let a = atom();
+    for (;;) {
+      const n = node("");
+      if (eat(".")) a = { ...n, k: "attr", obj: a, name: name() };
+      else if (eat("(")) {
+        const args = [], kwargs = [];
+        while (!is(")")) {
+          if (eat("**")) kwargs.push([null, expr()]);
+          else if (peek().k === "name" && tokens[p + 1].k === "op" && tokens[p + 1].v === "=") { const key = name(); p++; kwargs.push([key, expr()]); }
+          else { if (kwargs.length) bad("positional argument follows keyword argument"); args.push(expr()); }
+          if (!eat(",")) { if (!is(")")) bad("invalid syntax. Perhaps you forgot a comma?"); break; }
+        }
+        need(")"); a = { ...n, k: "call", fn: a, args, kwargs };
+      } else if (eat("[")) {
+        let lo = null, hi = null, slice = false;
+        if (!is(":")) lo = expr();
+        if (eat(":")) { slice = true; if (!is("]")) hi = expr(); }
+        need("]"); a = { ...n, k: slice ? "slice" : "index", obj: a, at: lo, lo, hi };
+      } else return a;
+    }
+  }
+  function atom() {
+    const tk = peek(), n = node("const");
+    if (tk.k === "num") { p++; return { ...n, value: tk.v }; }
+    if (tk.k === "str") { const parts = []; while (peek().k === "str") { const s = tokens[p++]; parts.push(...(s.f ? fstring(s) : [s.v])); } return parts.every(x => typeof x === "string") ? { ...n, value: parts.join("") } : { ...n, k: "fstr", parts }; }
+    if (tk.k === "name") { p++; return { ...n, k: "name", name: tk.v }; }
+    if (eat("None")) return { ...n, value: null };
+    if (eat("True")) return { ...n, value: true };
+    if (eat("False")) return { ...n, value: false };
+    if (eat("(")) { if (eat(")")) return { ...n, k: "tuple", items: [] }; const e = exprList(); need(")"); return e; }
+    if (eat("[")) {
+      const items = [];
+      while (!is("]")) {
+        items.push(expr());
+        if (items.length === 1 && eat("for")) { const target = targets(); need("in"); const iter = binary(0), test = eat("if") ? binary(0) : null; need("]"); return { ...n, k: "comp", value: items[0], target, iter, test }; }
+        if (!eat(",")) { if (!is("]")) bad("invalid syntax. Perhaps you forgot a comma?"); break; }
+      }
+      need("]"); return { ...n, k: "list", items };
+    }
+    if (eat("{")) {
+      const pairs = [];
+      while (!is("}")) { const key = expr(); if (!is(":")) throw unsupported(L2("sets", "conjuntos (set)"), n.line); p++; pairs.push([key, expr()]); if (!eat(",")) break; }
+      need("}"); return { ...n, k: "dict", pairs };
+    }
+    return bad();
+  }
+  function fstring({ v, line }) {
+    const parts = []; let text = "", i = 0;
+    while (i < v.length) {
+      if ((v[i] === "{" || v[i] === "}") && v[i + 1] === v[i]) { text += v[i]; i += 2; }
+      else if (v[i] === "{") {
+        let j = i + 1, depth = 0, quote = "";
+        for (; j < v.length; j++) { const c = v[j]; if (quote) { if (c === quote) quote = ""; } else if (c === "'" || c === '"') quote = c; else if ("([{".includes(c)) depth++; else if (depth && ")]}".includes(c)) depth--; else if (!depth && "}:!".includes(c) && !(c === "!" && v[j + 1] === "=")) break; }
+        const end = v.indexOf("}", j); if (end < 0) throw new PyError("SyntaxError", "f-string: expecting '}'", line);
+        const fmt = v.slice(j, end); if (!v.slice(i + 1, j).trim()) throw new PyError("SyntaxError", "f-string: valid expression required before '}'", line);
+        if (fmt && !/^(!r|!s|:\.\d+f)$/.test(fmt)) throw unsupported(L2(`the format "${fmt}"`, `el formato "${fmt}"`), line);
+        if (text) parts.push(text); text = "";
+        parts.push({ fmt, value: pyParse(pyTokens(v.slice(i + 1, j).trim(), line))[0].value }); i = end + 1;
+      } else text += v[i++];
+    }
+    if (text) parts.push(text);
+    return parts;
+  }
+  const program = []; while (peek().k !== "end") program.push(...statement());
+  return program;
+}
+
+/* --- Valores: str, número, bool y None son los de JS; list y tuple, Array; dict, Map; lo demás, { obj }. */
+const tuple = items => Object.assign(items, { tuple: true });
+const typeName = v => v === null ? "NoneType" : typeof v === "string" ? "str" : typeof v === "boolean" ? "bool" : typeof v === "number" ? (Number.isInteger(v) ? "int" : "float") : Array.isArray(v) ? (v.tuple ? "tuple" : "list") : v instanceof Map ? "dict" : v.obj;
+const truthy = v => !(v === null || v === false || v === 0 || v === "" || (Array.isArray(v) && !v.length) || (v instanceof Map && !v.size));
+function pyRepr(v) {
+  if (v === null) return "None"; if (v === true) return "True"; if (v === false) return "False";
+  if (typeof v === "string") { const q = v.includes("'") && !v.includes('"') ? '"' : "'"; return q + v.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replaceAll(q, "\\" + q) + q; }
+  if (typeof v === "number") return String(v);
+  if (Array.isArray(v)) return v.tuple ? `(${v.map(pyRepr).join(", ")}${v.length === 1 ? "," : ""})` : `[${v.map(pyRepr).join(", ")}]`;
+  if (v instanceof Map) return `{${[...v].map(([k, x]) => `${pyRepr(k)}: ${pyRepr(x)}`).join(", ")}}`;
+  if (v.role) return `${v.obj}(content=${pyRepr(v.text)})`;
+  if (v.obj === "type") return `<class '${v.name}'>`;
+  if (v.exc) return `${v.obj}(${pyRepr(v.exc)})`;
+  return `<${v.obj}${v.name ? " " + v.name : ""}>`;
+}
+const pyStr = v => typeof v === "string" ? v : v?.role ? `content=${pyRepr(v.text)}` : v?.exc !== undefined ? v.exc : pyRepr(v);
+function pyEq(a, b) {
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((x, i) => pyEq(x, b[i]));
+  if (a?.role && b?.role) return a.obj === b.obj && a.text === b.text;
+  if (a?.obj === "type" && b?.obj === "type") return a.name === b.name;
+  return a === b;
+}
+/* Sugerencia al estilo de Python: Did you mean…? */
+function closest(word, options) {
+  const dist = (a, b) => { let row = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const nx = [i]; for (let j = 1; j <= b.length; j++) nx[j] = Math.min(nx[j - 1] + 1, row[j] + 1, row[j - 1] + (a[i - 1] !== b[j - 1])); row = nx; } return row[b.length]; };
+  const best = [...options].map(o => [dist(word.toLowerCase(), o.toLowerCase()), o]).sort((a, b) => a[0] - b[0])[0];
+  return best && best[0] < word.length && best[0] <= Math.ceil(word.length / 3) ? `. Did you mean: '${best[1]}'?` : "";
+}
+
+/* --- El modelo simulado: solo sabe lo que hay en la lista de mensajes que recibe. */
+const SERVER_LIMIT = 3;
+const MENU = [
+  [/latte/i, "A latte is espresso with steamed milk.", "El latte lleva café expreso y leche vaporizada."],
+  [/cap+uc+ino/i, "A cappuccino is espresso, milk and foam.", "El capuchino lleva café expreso, leche y espuma."],
+  [/moc+ha|moca/i, "A mocha is coffee, milk and chocolate.", "El moca lleva café, leche y chocolate."],
+  [/espresso|expreso/i, "An espresso is a small, strong coffee.", "El expreso es un café corto e intenso."],
+  [/\btea\b|\bté\b/i, "We have black tea and green tea.", "Tenemos té negro y té verde."],
+  [/\bopen|abr[eií]/i, "We open at eight.", "Abrimos a las ocho."],
+  [/recom/i, "Try a cappuccino: espresso, hot milk and plenty of foam.", "Prueba un capuchino: café expreso, leche caliente y mucha espuma."],
+];
+function fakeReply(messages) {
+  const lastHuman = messages.filter(m => m.role === "human").pop()?.text ?? "", all = messages.map(m => m.text).join("\n");
+  const who = /(?:[Ss]oy|[Mm]e llamo|[Ii]'?m|I am|[Mm]y name is|[Hh]ola,|[Hh]i,|[Tt]e llamas|[Yy]our name is)\s+(?!Soy)(\p{Lu}\p{L}+)/u, found = messages.map(m => who.exec(m.text)?.[1]).filter(Boolean).pop();
+  const nuts = messages.some(m => m.role === "system" && /nuez|nueces|walnut/i.test(m.text)), allergic = messages.some(m => m.role !== "system" && /al[eé]rgi|allerg/i.test(m.text));
+  if (/c[oó]mo me llamo|mi nombre\b.*\?|what'?s my name|what is my name/i.test(lastHuman)) return found ? L2(`Your name is ${found}.`, `Te llamas ${found}.`) : L2("I don't know, you haven't told me your name.", "No lo sé, no me has dicho tu nombre.");
+  if (/tarta|cake/i.test(lastHuman)) {
+    if (!nuts) return L2("I don't know that cake. Many have flour, eggs and sugar.", "No conozco esa tarta. Muchas llevan harina, huevo y azúcar.");
+    return allergic ? L2("Better not: the house cake contains walnuts and you're allergic.", "Mejor no: la tarta de la casa lleva nueces y tienes alergia.") : L2("The house cake contains walnuts.", "La tarta de la casa lleva nueces.");
+  }
+  const own = who.exec(lastHuman)?.[1]; if (own) return L2(`Hi, ${own}! Noted.`, `¡Hola, ${own}! Anotado.`);
+  const item = MENU.find(([re]) => re.test(lastHuman)); if (item) return L2(item[1], item[2]);
+  return L2(`I'm a simulator: I only know about this café. I received ${messages.length} message(s).`, `Soy un simulador: solo sé de esta cafetería. He recibido ${messages.length} mensaje(s).`);
+}
+
+const ROLES = { SystemMessage: "system", HumanMessage: "human", AIMessage: "ai", AIMessageChunk: "ai" };
+const EXCEPTIONS = ["Exception", "ValueError", "TypeError", "KeyError", "IndexError", "NameError", "AttributeError", "RuntimeError"];
+
+/* Ejecuta el programa. Devuelve lo que ha pasado: salida, llamadas al modelo, variables y error. */
+function runPython(src) {
+  const trace = { out: [], calls: [], vars: new Map(), error: null, parsed: false };
+  let steps = 0, depth = 0, line = 1;
+  const fail = (type, msg) => { throw new PyError(type, msg, line); };
+  const fn = (name, call) => ({ obj: "builtin_function_or_method", name, call });
+  const cls = (name, call) => ({ obj: "type", name, call });
+  const tick = () => { if (++steps > 20000) fail("SimulatorLimit", L2("the program runs for too long. Is there an infinite loop?", "el programa tarda demasiado. ¿Hay un bucle infinito?")); };
+
+  const tokensOf = s => Math.ceil(s.length / 4) + 4;
+  const message = (obj, text, extra) => ({ obj, role: ROLES[obj], text, usage: null, ...extra });
+  const usage = (messages, reply) => { const a = messages.reduce((n, m) => n + tokensOf(m.text), 0), b = tokensOf(reply); return new Map([["input_tokens", a], ["output_tokens", b], ["total_tokens", a + b]]); };
+  function toMessage(m) {
+    if (m?.role) return m;
+    if (typeof m === "string") return message("HumanMessage", m);
+    const [role, content] = m instanceof Map ? [m.get("role"), m.get("content")] : Array.isArray(m) && m.length === 2 ? m : [];
+    const kind = { system: "SystemMessage", user: "HumanMessage", human: "HumanMessage", assistant: "AIMessage", ai: "AIMessage" }[role];
+    return kind && typeof content === "string" ? message(kind, content) : fail("NotImplementedError", `Unsupported message type: <class '${typeName(m)}'>`);
+  }
+  function toMessages(input) {
+    if (typeof input === "string" || input?.role) return [toMessage(input)];
+    if (Array.isArray(input)) return input.length ? input.map(toMessage) : fail("ValueError", L2("the message list is empty", "la lista de mensajes está vacía"));
+    return fail("ValueError", `Invalid input type <class '${typeName(input)}'>. Must be a PromptValue, str, BaseMessage, or list of BaseMessages.`);
+  }
+  const arg = (method, args, kw, i, key) => i < args.length ? args[i] : key in kw ? kw[key] : fail("TypeError", `${method}() missing 1 required positional argument: '${key}'`);
+  function ask(kind, input) {
+    const messages = toMessages(input), reply = fakeReply(messages);
+    trace.calls.push({ kind, reply, messages: messages.map(m => ({ role: m.role, text: m.text })) });
+    return { messages, reply };
+  }
+  const MODEL = {
+    invoke: (a, kw) => { const { messages, reply } = ask("invoke", arg("invoke", a, kw, 0, "input")); return message("AIMessage", reply, { usage: usage(messages, reply) }); },
+    stream: (a, kw) => {
+      const { messages, reply } = ask("stream", arg("stream", a, kw, 0, "input")), parts = reply.split(/(?<= )/);
+      return { obj: "generator", items: parts.map((x, i) => message("AIMessageChunk", x, { usage: i === parts.length - 1 ? usage(messages, reply) : null })) };
+    },
+    batch: (a, kw) => {
+      const inputs = arg("batch", a, kw, 0, "inputs"), config = a[1] ?? kw.config;
+      if (!Array.isArray(inputs)) fail("TypeError", L2("batch expects a list with one input per question", "batch espera una lista con una entrada por pregunta"));
+      if (config != null && !(config instanceof Map)) fail("TypeError", L2('config must be a dict: {"max_concurrency": 3}', 'config debe ser un dict: {"max_concurrency": 3}'));
+      const conc = Math.min(config?.get("max_concurrency") ?? inputs.length, inputs.length), call = { kind: "batch", n: inputs.length, conc, ok: conc <= SERVER_LIMIT, messages: [] };
+      const lists = inputs.map(toMessages); call.replies = lists.map(fakeReply); trace.calls.push(call);
+      if (!call.ok) fail("RateLimitError", L2(`429 Too Many Requests (${conc} requests at once)`, `429 Too Many Requests (${conc} peticiones a la vez)`));
+      return call.replies.map((r, i) => message("AIMessage", r, { usage: usage(lists[i], r) }));
+    },
+  };
+  const newModel = () => ({ obj: "SimulatedChatModel" });
+  const messageClass = name => cls(name, (a, kw) => { const c = arg(name + ".__init__", a, kw, 0, "content"); return typeof c === "string" ? message(name, c) : fail("ValidationError", L2(`${name} content must be text, not ${typeName(c)}`, `el contenido de ${name} debe ser texto, no ${typeName(c)}`)); });
+  const MODULES = {
+    "book": { create_model: fn("create_model", newModel) },
+    "langchain.chat_models": { init_chat_model: fn("init_chat_model", (a, kw) => { arg("init_chat_model", a, kw, 0, "model"); return newModel(); }) },
+    "langchain.messages": Object.fromEntries(["SystemMessage", "HumanMessage", "AIMessage", "AIMessageChunk"].map(n => [n, messageClass(n)])),
+  };
+
+  const iterate = v => {
+    if (Array.isArray(v)) return v; if (typeof v === "string") return [...v]; if (v instanceof Map) return [...v.keys()];
+    if (v?.obj === "generator") { const items = v.items; v.items = []; return items; }
+    return fail("TypeError", `'${typeName(v)}' object is not iterable`);
+  };
+  const num = (v, name) => typeof v === "number" ? v : fail("TypeError", `${name} expects a number, not '${typeName(v)}'`);
+  const toNumber = (name, v) => { const n = Number(typeof v === "string" ? v.trim() || NaN : v); return Number.isNaN(n) ? fail("ValueError", `invalid literal for ${name}(): ${pyRepr(v)}`) : n; };
+  const BUILTINS = {
+    print: fn("print", (a, kw) => { for (const k in kw) if (!["sep", "end", "flush", "file"].includes(k)) fail("TypeError", `print() got an unexpected keyword argument '${k}'`); trace.out.push(a.map(pyStr).join(kw.sep ?? " ") + (kw.end ?? "\n")); return null; }),
+    len: fn("len", ([v]) => typeof v === "string" || Array.isArray(v) ? v.length : v instanceof Map ? v.size : fail("TypeError", `object of type '${typeName(v ?? null)}' has no len()`)),
+    range: fn("range", a => { const [lo, hi, by] = a.length > 1 ? [num(a[0], "range"), num(a[1], "range"), a[2] ?? 1] : [0, num(a[0], "range"), 1], r = []; if (!by) fail("ValueError", "range() arg 3 must not be zero"); for (let i = lo; by > 0 ? i < hi : i > hi; i += by) { tick(); r.push(i); } return r; }),
+    enumerate: fn("enumerate", (a, kw) => iterate(a[0]).map((x, i) => tuple([i + (a[1] ?? kw.start ?? 0), x]))),
+    zip: fn("zip", a => { const l = a.map(iterate); return l.length ? l[0].slice(0, Math.min(...l.map(x => x.length))).map((_, i) => tuple(l.map(x => x[i]))) : []; }),
+    type: cls("type", ([v]) => v?.obj === "type" ? BUILTINS.type : cls(typeName(v))),
+    isinstance: fn("isinstance", ([v, c]) => (Array.isArray(c) ? c : [c]).some(x => x.name === typeName(v) || (x.name === "AIMessage" && v?.obj === "AIMessageChunk"))),
+    str: cls("str", ([v = ""]) => pyStr(v)), repr: fn("repr", ([v]) => pyRepr(v)),
+    int: cls("int", ([v = 0]) => Math.trunc(toNumber("int", v))), float: cls("float", ([v = 0]) => toNumber("float", v)),
+    list: cls("list", ([v = []]) => [...iterate(v)]), dict: cls("dict", (a, kw) => new Map(Object.entries(kw))),
+    sum: fn("sum", ([v]) => iterate(v).reduce((n, x) => n + num(x, "sum"), 0)), min: fn("min", a => Math.min(...(a.length > 1 ? a : iterate(a[0])))), max: fn("max", a => Math.max(...(a.length > 1 ? a : iterate(a[0])))),
+    input: fn("input", () => { throw unsupported(L2("input(): use fixed texts here", "input(): usa aquí textos fijos"), line); }),
+    ...Object.fromEntries(EXCEPTIONS.map(n => [n, cls(n, ([m = ""]) => ({ obj: n, exc: pyStr(m) }))])),
+  };
+  const METHODS = {
+    str: { upper: s => s.toUpperCase(), lower: s => s.toLowerCase(), strip: s => s.trim(), split: (s, a) => a.length ? s.split(a[0]) : s.trim().split(/\s+/), join: (s, a) => iterate(a[0]).map(x => typeof x === "string" ? x : fail("TypeError", `sequence item: expected str instance, ${typeName(x)} found`)).join(s), startswith: (s, a) => s.startsWith(a[0]), endswith: (s, a) => s.endsWith(a[0]), replace: (s, a) => s.replaceAll(a[0], a[1]) },
+    list: { append: (l, a) => { if (a.length !== 1) fail("TypeError", `list.append() takes exactly one argument (${a.length} given)`); l.push(a[0]); return null; }, extend: (l, a) => { l.push(...iterate(a[0])); return null; }, insert: (l, a) => { l.splice(a[0], 0, a[1]); return null; }, pop: (l, a) => l.length ? l.splice(a[0] ?? -1, 1)[0] : fail("IndexError", "pop from empty list"), clear: l => { l.length = 0; return null; }, copy: l => [...l] },
+    dict: { get: (d, a) => d.get(a[0]) ?? a[1] ?? null, items: d => [...d].map(x => tuple([...x])), keys: d => [...d.keys()], values: d => [...d.values()] },
+    SimulatedChatModel: Object.fromEntries(Object.entries(MODEL).map(([n, f]) => [n, (_, a, kw) => f(a, kw)])),
+  };
+  const NOT_SIMULATED = ["ainvoke", "astream", "abatch", "batch_as_completed", "bind_tools", "with_structured_output", "bind", "pretty_print", "format", "title", "sort", "reverse", "index", "count", "remove", "update", "setdefault"];
+  function getAttr(o, name) {
+    const type = typeName(o), methods = METHODS[type];
+    if (methods && Object.hasOwn(methods, name)) return fn(name, (a, kw) => methods[name](o, a, kw));
+    let attrs = {};
+    if (o?.role) {
+      attrs = { text: o.text, content: o.text, type: o.role };
+      if (o.role === "ai") Object.assign(attrs, { content_blocks: [new Map([["type", "text"], ["text", o.text]])], usage_metadata: o.usage, response_metadata: new Map([["model_name", "simulator"]]), tool_calls: [] });
+    } else if (o?.obj === "type") attrs = { __name__: o.name };
+    if (Object.hasOwn(attrs, name)) return attrs[name];
+    if (NOT_SIMULATED.includes(name)) throw unsupported(`".${name}"`, line);
+    return fail("AttributeError", `'${type}' object has no attribute '${name}'${closest(name, [...Object.keys(methods || {}), ...Object.keys(attrs)])}`);
+  }
+  function getItem(o, at) {
+    if (o instanceof Map) return o.has(at) ? o.get(at) : fail("KeyError", pyRepr(at));
+    if (!Array.isArray(o) && typeof o !== "string") return fail("TypeError", `'${typeName(o)}' object is not subscriptable`);
+    if (!Number.isInteger(at)) return fail("TypeError", `${typeName(o)} indices must be integers or slices, not ${typeName(at)}`);
+    const i = at < 0 ? at + o.length : at; return i >= 0 && i < o.length ? o[i] : fail("IndexError", `${typeName(o)} index out of range`);
+  }
+  function operate(op, a, b) {
+    if (op === "==") return pyEq(a, b); if (op === "!=") return !pyEq(a, b);
+    if (op === "is") return a === b; if (op === "is not") return a !== b;
+    if (op === "in" || op === "not in") { const has = typeof b === "string" ? (typeof a === "string" ? b.includes(a) : fail("TypeError", `'in <string>' requires string as left operand, not ${typeName(a)}`)) : iterate(b).some(x => pyEq(x, a)); return has === (op === "in"); }
+    const nums = [a, b].every(x => typeof x === "number" || typeof x === "boolean"), strs = typeof a === "string" && typeof b === "string";
+    if (["<", ">", "<=", ">="].includes(op) && (nums || strs)) return op === "<" ? a < b : op === ">" ? a > b : op === "<=" ? a <= b : a >= b;
+    if (op === "+") {
+      if (strs) return a + b;
+      if (Array.isArray(a) && Array.isArray(b)) return a.tuple ? tuple([...a, ...b]) : [...a, ...b];
+      if (a?.obj === "AIMessageChunk" && b?.obj === "AIMessageChunk") return message("AIMessageChunk", a.text + b.text, { usage: b.usage || a.usage });
+      if (typeof a === "string") return fail("TypeError", `can only concatenate str (not "${typeName(b)}") to str`);
+    }
+    if (op === "*" && typeof a === "string" && Number.isInteger(b)) return a.repeat(clamp(b, 0, 1000));
+    if (!nums) return fail("TypeError", `unsupported operand type(s) for ${op}: '${typeName(a)}' and '${typeName(b)}'`);
+    if ("/ // %".split(" ").includes(op) && +b === 0) return fail("ZeroDivisionError", "division by zero");
+    return { "+": () => +a + +b, "-": () => a - b, "*": () => a * b, "/": () => a / b, "//": () => Math.floor(a / b), "%": () => a - b * Math.floor(a / b), "**": () => a ** b }[op]();
+  }
+
+  const lookup = (env, name) => { for (let e = env; e; e = e.up) if (e.vars.has(name)) return e.vars.get(name); return Object.hasOwn(BUILTINS, name) ? BUILTINS[name] : fail("NameError", `name '${name}' is not defined${closest(name, [...trace.vars.keys(), ...Object.keys(BUILTINS)])}`); };
+  function call(f, args, kw) {
+    tick();
+    if (!f?.call) return fail("TypeError", `'${typeName(f)}' object is not callable`);
+    return f.call(args, kw);
+  }
+  function ev(n, env) {
+    tick(); line = n.line;
+    switch (n.k) {
+      case "const": return n.value;
+      case "name": return lookup(env, n.name);
+      case "fstr": return n.parts.map(x => { if (typeof x === "string") return x; const v = ev(x.value, env); return x.fmt === "!r" ? pyRepr(v) : x.fmt.startsWith(":") ? num(v, "f-string").toFixed(+x.fmt.slice(2, -1)) : pyStr(v); }).join("");
+      case "list": return n.items.map(x => ev(x, env));
+      case "tuple": return tuple(n.items.map(x => ev(x, env)));
+      case "dict": return new Map(n.pairs.map(([k, v]) => [ev(k, env), ev(v, env)]));
+      case "comp": { const inner = { vars: new Map(), up: env }, r = []; for (const x of iterate(ev(n.iter, env))) { assign(n.target, x, inner); if (!n.test || truthy(ev(n.test, inner))) r.push(ev(n.value, inner)); } return r; }
+      case "cond": return truthy(ev(n.test, env)) ? ev(n.yes, env) : ev(n.no, env);
+      case "not": return !truthy(ev(n.value, env));
+      case "neg": return -num(ev(n.value, env), "-");
+      case "attr": { const o = ev(n.obj, env); line = n.line; return getAttr(o, n.name); }
+      case "index": { const o = ev(n.obj, env), at = ev(n.at, env); line = n.line; return getItem(o, at); }
+      case "slice": { const o = ev(n.obj, env); if (typeof o !== "string" && !Array.isArray(o)) fail("TypeError", `'${typeName(o)}' object is not subscriptable`); return o.slice(n.lo ? ev(n.lo, env) : 0, n.hi ? ev(n.hi, env) ?? undefined : undefined); }
+      case "bin": {
+        const a = ev(n.a, env);
+        if (n.op === "and") return truthy(a) ? ev(n.b, env) : a;
+        if (n.op === "or") return truthy(a) ? a : ev(n.b, env);
+        const b = ev(n.b, env); line = n.line; return operate(n.op, a, b);
+      }
+      case "call": {
+        const f = ev(n.fn, env), args = n.args.map(x => ev(x, env)), kw = Object.create(null);
+        for (const [k, x] of n.kwargs) { const v = ev(x, env); if (k) kw[k] = v; else for (const [kk, vv] of v) kw[kk] = vv; }
+        line = n.line; return call(f, args, kw);
+      }
+    }
+  }
+  function assign(target, value, env) {
+    if (target.k === "name") env.vars.set(target.name, value);
+    else if (target.k === "tuple" || target.k === "list") {
+      const v = iterate(value);
+      if (v.length !== target.items.length) fail("ValueError", v.length > target.items.length ? `too many values to unpack (expected ${target.items.length})` : `not enough values to unpack (expected ${target.items.length}, got ${v.length})`);
+      target.items.forEach((x, i) => assign(x, v[i], env));
+    } else if (target.k === "index") {
+      const o = ev(target.obj, env), at = ev(target.at, env);
+      if (o instanceof Map) o.set(at, value); else if (Array.isArray(o) && !o.tuple) { getItem(o, at); o[at < 0 ? at + o.length : at] = value; } else fail("TypeError", `'${typeName(o)}' object does not support item assignment`);
+    } else throw unsupported(L2("assigning to attributes", "asignar a atributos"), target.line);
+  }
+  /* Devuelve undefined, "break", "continue" o { value } si hay return. */
+  function run(body, env) {
+    for (const n of body) {
+      tick(); line = n.line; let r;
+      switch (n.k) {
+        case "expr": ev(n.value, env); break;
+        case "assign": { const v = ev(n.value, env); n.targets.forEach(x => assign(x, v, env)); break; }
+        case "aug": { const a = ev(n.target, env), b = ev(n.value, env); line = n.line; if (n.op === "+" && Array.isArray(a) && !a.tuple) a.push(...iterate(b)); else assign(n.target, operate(n.op, a, b), env); break; }
+        case "if": r = run(truthy(ev(n.test, env)) ? n.body : n.other, env); if (r) return r; break;
+        case "while": while (truthy(ev(n.test, env))) { r = run(n.body, env); if (r === "break") break; if (r?.value !== undefined) return r; } break;
+        case "for": for (const x of iterate(ev(n.iter, env))) { assign(n.target, x, env); r = run(n.body, env); if (r === "break") break; if (r?.value !== undefined) return r; } break;
+        case "break": case "continue": return n.k;
+        case "return": return { value: n.value ? ev(n.value, env) : null };
+        case "from": case "import": {
+          const mod = Object.hasOwn(MODULES, n.mod) && MODULES[n.mod];
+          if (!mod) { if (/^(langchain|book)\b/.test(n.mod) && n.mod !== "langchain" && !/^langchain[._](agents|tools|core|openai|openrouter)/.test(n.mod)) fail("ModuleNotFoundError", `No module named '${n.mod}'${closest(n.mod, Object.keys(MODULES))}`); throw unsupported(L2(`the module "${n.mod}"`, `el módulo "${n.mod}"`), n.line); }
+          if (n.k === "import") throw unsupported(L2(`"import ${n.mod}": use "from ${n.mod} import …"`, `"import ${n.mod}": usa "from ${n.mod} import …"`), n.line);
+          for (const [from, as] of n.names) { if (!Object.hasOwn(mod, from)) fail("ImportError", `cannot import name '${from}' from '${n.mod}'${closest(from, Object.keys(mod))}`); env.vars.set(as, mod[from]); }
+          break;
+        }
+        case "def": {
+          const defs = n.params.map(q => q.def ? ev(q.def, env) : undefined);
+          env.vars.set(n.name, { obj: "function", name: n.name, call: (args, kw) => {
+            const local = { vars: new Map(), up: env };
+            if (args.length > n.params.length) fail("TypeError", `${n.name}() takes ${n.params.length} positional arguments but ${args.length} were given`);
+            for (const k in kw) if (!n.params.some(q => q.name === k)) fail("TypeError", `${n.name}() got an unexpected keyword argument '${k}'`);
+            n.params.forEach((q, i) => { const v = i < args.length ? args[i] : q.name in kw ? kw[q.name] : defs[i]; if (v === undefined) fail("TypeError", `${n.name}() missing 1 required positional argument: '${q.name}'`); local.vars.set(q.name, v); });
+            if (++depth > 100) fail("RecursionError", "maximum recursion depth exceeded");
+            const res = run(n.body, local); depth--; return res?.value ?? null;
+          } });
+          break;
+        }
+        case "assert": if (!truthy(ev(n.test, env))) fail("AssertionError", n.msg ? pyStr(ev(n.msg, env)) : ""); break;
+        case "raise": { const v = n.value && ev(n.value, env), e = v?.obj === "type" ? v.call([], {}) : v; line = n.line; fail(e?.obj ?? "RuntimeError", e?.exc ?? "No active exception to reraise"); break; }
+        case "try": {
+          const d = depth;
+          try { r = run(n.body, env); }
+          catch (e) {
+            depth = d;
+            const h = e instanceof PyError && e.type !== "SimulatorLimit" && n.handlers.find(x => !x.type || [ev(x.type, env)].flat().some(c => c.name === "Exception" || c.name === e.type));
+            if (!h) throw e;
+            if (h.as) env.vars.set(h.as, { obj: e.type, exc: e.message });
+            r = run(h.body, env);
+          } finally { const f = run(n.final, env); if (f) r = f; }
+          if (r) return r;
+        }
+      }
+    }
+  }
+  trace.vars.set("__name__", "__main__");
+  try { const program = pyParse(pyTokens(src.replace(/\r/g, ""))); trace.parsed = true; run(program, { vars: trace.vars, up: null }); }
+  catch (e) { trace.error = e instanceof PyError ? e : new PyError(e instanceof RangeError ? "RecursionError" : "SimulatorLimit", e.message, line); }
+  trace.text = trace.out.join("");
+  return trace;
+}
+
+/* ------------------------------------------------------------------
+   PC de prácticas. Cada práctica tiene pasos: `do` es lo que pide la guía, `hint` una pista
+   con código y `ok` comprueba lo que hizo el programa (no cómo está escrito).
+------------------------------------------------------------------- */
+const varsOf = (r, obj) => [...r.vars.values()].filter(v => v?.obj === obj);
+const listsOf = r => [...r.vars.values()].filter(Array.isArray);
+const roleCount = (l, role) => l.filter(m => m?.role === role).length;
+const lastCall = r => r.calls[r.calls.length - 1];
+const NUTS = /nuez|nueces|walnut/i;
+const LABS = [
+  { id: "lab1", needs: "iris", oks: [
+      r => r.vars.has("create_model") || r.vars.has("init_chat_model"),
+      r => varsOf(r, "SimulatedChatModel").length > 0,
+      r => r.calls.some(c => c.kind === "invoke") && varsOf(r, "AIMessage").length > 0,
+      r => r.calls.some(c => c.reply && r.text.includes(c.reply)) && !r.text.includes("content=")],
+    en: { title: "First call", intro: "Let's connect Nimbo and ask it something. Write under each comment.",
+      code: "# 1. Import create_model\n\n\n# 2. Create the model\n\n\n# 3. Ask something\n\n\n# 4. Show the text\n\n",
+      steps: [["Import the function <code>create_model</code> from the <code>book</code> package.", "from book import create_model"], ["Create the model and save it in a variable called <code>model</code>.", "model = create_model()"], ["Ask it what a latte is with <code>invoke</code>, and save the answer in <code>response</code>.", 'response = model.invoke("What is a latte?")'], ["Print only the text of the answer, not the whole object.", "print(response.text)"]] },
+    es: { title: "Primera llamada", intro: "Vamos a conectar a Nimbo y a preguntarle algo. Escribe debajo de cada comentario.",
+      code: "# 1. Importa create_model\n\n\n# 2. Crea el modelo\n\n\n# 3. Pregunta algo\n\n\n# 4. Muestra el texto\n\n",
+      steps: [["Importa la función <code>create_model</code> del paquete <code>book</code>.", "from book import create_model"], ["Crea el modelo y guárdalo en una variable llamada <code>model</code>.", "model = create_model()"], ["Pregúntale qué es un latte con <code>invoke</code> y guarda la respuesta en <code>response</code>.", 'response = model.invoke("¿Qué es un latte?")'], ["Imprime solo el texto de la respuesta, no el objeto entero.", "print(response.text)"]] } },
+  { id: "lab2", needs: "bruno", oks: [
+      r => r.vars.has("SystemMessage") && r.vars.has("HumanMessage"),
+      r => listsOf(r).some(l => l[0]?.role === "system" && NUTS.test(l[0].text) && l[l.length - 1].role === "human"),
+      r => r.calls.some(c => c.kind === "invoke" && c.messages[0]?.role === "system" && c.messages.some(m => m.role === "human")),
+      r => r.calls.some(c => c.reply && NUTS.test(c.reply) && r.text.includes(c.reply))],
+    en: { title: "Give it a role", intro: "Nimbo doesn't know which café it works in. Tell it with a SystemMessage.",
+      code: "from book import create_model\n\nmodel = create_model()\n\n",
+      steps: [["Import <code>SystemMessage</code> and <code>HumanMessage</code> from <code>langchain.messages</code>.", "from langchain.messages import HumanMessage, SystemMessage"], ["Create a list <code>messages</code>: first a <code>SystemMessage</code> saying that the house cake contains walnuts, then a <code>HumanMessage</code> asking about the cake.", 'messages = [\n    SystemMessage("You work at Café Cloud. The house cake contains walnuts."),\n    HumanMessage("What\'s in the house cake?"),\n]'], ["Send the whole list to the model.", "response = model.invoke(messages)"], ["Print the text and check that it mentions the walnuts.", "print(response.text)"]] },
+    es: { title: "Darle un papel", intro: "Nimbo no sabe en qué cafetería trabaja. Díselo con un SystemMessage.",
+      code: "from book import create_model\n\nmodel = create_model()\n\n",
+      steps: [["Importa <code>SystemMessage</code> y <code>HumanMessage</code> de <code>langchain.messages</code>.", "from langchain.messages import HumanMessage, SystemMessage"], ["Crea una lista <code>messages</code>: primero un <code>SystemMessage</code> que diga que la tarta de la casa lleva nueces y después un <code>HumanMessage</code> que pregunte por la tarta.", 'messages = [\n    SystemMessage("Trabajas en la cafetería Nube. La tarta de la casa lleva nueces."),\n    HumanMessage("¿Qué lleva la tarta de la casa?"),\n]'], ["Envía la lista entera al modelo.", "response = model.invoke(messages)"], ["Imprime el texto y comprueba que menciona las nueces.", "print(response.text)"]] } },
+  { id: "lab3", needs: "nimbo", oks: [
+      (r, ran) => ran,
+      r => listsOf(r).some(l => roleCount(l, "human") >= 2),
+      r => lastCall(r)?.kind === "invoke" && lastCall(r).messages[0].role === "system" && lastCall(r).messages.filter(m => m.role === "human").length >= 2,
+      r => listsOf(r).some(l => roleCount(l, "human") >= 2 && roleCount(l, "ai") >= 2),
+      r => /Te llamas Ana|Your name is Ana/.test(r.text)],
+    en: { title: "Fix the memory", intro: "This program has Amnesia's bug inside. Find it and fix it.",
+      code: 'from book import create_model\nfrom langchain.messages import HumanMessage, SystemMessage\n\nmodel = create_model()\nhistory = [SystemMessage("You are the assistant at Café Cloud.")]\n\nfor question in ["Hi, I\'m Ana.", "What\'s my name?"]:\n    response = model.invoke(question)\n    print(response.text)\n',
+      steps: [["Don't change anything yet: run it with <b>Ctrl+Enter</b> and look at the second answer.", "Ctrl+Enter"], ["Inside the loop, before calling the model, add the question to <code>history</code> as a <code>HumanMessage</code>.", "    history.append(HumanMessage(question))"], ["Send the model the whole <code>history</code>, not just the question.", "    response = model.invoke(history)"], ["After the call, save the answer in <code>history</code> too.", "    history.append(response)"], ["Run it again: Nimbo should remember Ana's name.", "print(response.text)"]] },
+    es: { title: "Arreglar la memoria", intro: "Este programa lleva dentro el bug de Amnesia. Encuéntralo y arréglalo.",
+      code: 'from book import create_model\nfrom langchain.messages import HumanMessage, SystemMessage\n\nmodel = create_model()\nhistory = [SystemMessage("Eres el asistente de la cafetería Nube.")]\n\nfor question in ["Hola, soy Ana.", "¿Cómo me llamo?"]:\n    response = model.invoke(question)\n    print(response.text)\n',
+      steps: [["No cambies nada todavía: ejecútalo con <b>Ctrl+Enter</b> y fíjate en la segunda respuesta.", "Ctrl+Enter"], ["Dentro del bucle, antes de llamar al modelo, añade la pregunta a <code>history</code> como <code>HumanMessage</code>.", "    history.append(HumanMessage(question))"], ["Envía al modelo todo el <code>history</code>, no solo la pregunta.", "    response = model.invoke(history)"], ["Después de la llamada, guarda también la respuesta en <code>history</code>.", "    history.append(response)"], ["Ejecútalo otra vez: Nimbo debería recordar el nombre de Ana.", "print(response.text)"]] } },
+  { id: "lab4", needs: "sol", oks: [
+      r => r.calls.some(c => c.kind === "stream"),
+      r => r.calls.some(c => c.kind === "stream" && r.text.includes(c.reply)),
+      r => varsOf(r, "AIMessageChunk").some(v => r.calls.some(c => c.kind === "stream" && c.reply === v.text)),
+      r => varsOf(r, "AIMessageChunk").some(v => v.usage && r.calls.some(c => c.reply === v.text)) && /input_tokens/.test(r.text)],
+    en: { title: "Word by word", intro: "Make the answer appear little by little, and keep the complete message.",
+      code: 'from book import create_model\n\nmodel = create_model()\nquestion = "Recommend a coffee"\n\n',
+      steps: [["Loop over <code>model.stream(question)</code> with a <code>for</code>, calling each piece <code>chunk</code>.", "for chunk in model.stream(question):\n    print(chunk.text)"], ["Print each piece right after the previous one, without a line break.", '    print(chunk.text, end="", flush=True)'], ["Add up the chunks in a variable <code>full</code>. Before the loop it is <code>None</code>.", "full = None\nfor chunk in model.stream(question):\n    full = chunk if full is None else full + chunk"], ["After the loop, print <code>full.usage_metadata</code>: the tokens arrived with the last chunk.", "print()\nprint(full.usage_metadata)"]] },
+    es: { title: "Palabra a palabra", intro: "Haz que la respuesta aparezca poco a poco y quédate con el mensaje completo.",
+      code: 'from book import create_model\n\nmodel = create_model()\nquestion = "Recomiéndame un café"\n\n',
+      steps: [["Recorre <code>model.stream(question)</code> con un <code>for</code> y llama <code>chunk</code> a cada trozo.", "for chunk in model.stream(question):\n    print(chunk.text)"], ["Imprime cada trozo justo detrás del anterior, sin salto de línea.", '    print(chunk.text, end="", flush=True)'], ["Suma los chunks en una variable <code>full</code>. Antes del bucle vale <code>None</code>.", "full = None\nfor chunk in model.stream(question):\n    full = chunk if full is None else full + chunk"], ["Después del bucle, imprime <code>full.usage_metadata</code>: los tokens llegaron con el último chunk.", "print()\nprint(full.usage_metadata)"]] } },
+  { id: "lab5", needs: "teo", oks: [
+      r => r.calls.some(c => c.kind === "batch" && c.n === 6),
+      r => r.calls.some(c => c.kind === "batch" && c.n === 6 && c.ok && c.conc > 1),
+      r => r.calls.some(c => c.kind === "batch" && c.ok && c.replies.every(x => r.text.includes(x)))],
+    en: { title: "The whole queue", intro: "Six customers at once. This server is free and doesn't like being rushed.",
+      code: 'from book import create_model\n\nmodel = create_model()\nquestions = [\n    "What is a latte?",\n    "What is a cappuccino?",\n    "What is a mocha?",\n    "What is an espresso?",\n    "Do you have tea?",\n    "When do you open?",\n]\n\n',
+      steps: [["Send all of them with <code>model.batch(questions)</code>, save the result in <code>answers</code> and run it. Expect trouble!", "answers = model.batch(questions)"], ["A 429: six at once is too many. Limit it with <code>config</code> and <code>max_concurrency</code>.", 'answers = model.batch(questions, config={"max_concurrency": 3})'], ["Print the text of every answer with a loop. They come in the same order as the questions.", "for question, answer in zip(questions, answers):\n    print(question, \"->\", answer.text)"]] },
+    es: { title: "Toda la cola", intro: "Seis clientes a la vez. El servidor es gratuito y no le gustan las prisas.",
+      code: 'from book import create_model\n\nmodel = create_model()\nquestions = [\n    "¿Qué es un latte?",\n    "¿Qué es un capuchino?",\n    "¿Qué es un moca?",\n    "¿Qué es un expreso?",\n    "¿Tenéis té?",\n    "¿A qué hora abrís?",\n]\n\n',
+      steps: [["Envíalas todas con <code>model.batch(questions)</code>, guarda el resultado en <code>answers</code> y ejecútalo. ¡Prepárate para un problema!", "answers = model.batch(questions)"], ["Un 429: seis a la vez son demasiadas. Limítalo con <code>config</code> y <code>max_concurrency</code>.", 'answers = model.batch(questions, config={"max_concurrency": 3})'], ["Imprime el texto de cada respuesta con un bucle. Llegan en el mismo orden que las preguntas.", "for question, answer in zip(questions, answers):\n    print(question, \"->\", answer.text)"]] } },
+  { id: "lab6", needs: "teo", oks: [
+      r => listsOf(r).some(l => roleCount(l, "human") >= 3),
+      r => r.calls.length >= 3 && lastCall(r).messages.filter(m => m.role === "human").length >= 3 && lastCall(r).messages[0].role === "system",
+      r => listsOf(r).some(l => roleCount(l, "human") >= 3 && roleCount(l, "ai") >= 3),
+      r => /tienes alergia|you're allergic/.test(r.text)],
+    en: { title: "Your own chat", intro: "Put it all together: a function that holds a conversation. It's the warm-up for the real exercise.",
+      code: 'from book import create_model\nfrom langchain.messages import HumanMessage, SystemMessage\n\nmodel = create_model()\nhistory = [SystemMessage("You work at Café Cloud. The house cake contains walnuts.")]\n\n\ndef send(text):\n    # Write the function here\n    pass\n\n\nsend("Hi, I\'m Ana. I\'m allergic to walnuts.")\nsend("What\'s my name?")\nsend("Can I eat the house cake?")\n',
+      steps: [["Inside <code>send</code>, add the text to <code>history</code> as a <code>HumanMessage</code>. You can delete the <code>pass</code>.", "    history.append(HumanMessage(text))"], ["Call the model with the whole <code>history</code>.", "    response = model.invoke(history)"], ["Save the answer in <code>history</code>.", "    history.append(response)"], ["Print the answer. In the third one, Nimbo should protect Ana.", "    print(response.text)"]] },
+    es: { title: "Tu propio chat", intro: "Júntalo todo: una función que mantiene una conversación. Es el calentamiento para el ejercicio de verdad.",
+      code: 'from book import create_model\nfrom langchain.messages import HumanMessage, SystemMessage\n\nmodel = create_model()\nhistory = [SystemMessage("Trabajas en la cafetería Nube. La tarta de la casa lleva nueces.")]\n\n\ndef send(text):\n    # Escribe aquí la función\n    pass\n\n\nsend("Hola, soy Ana. Tengo alergia a las nueces.")\nsend("¿Cómo me llamo?")\nsend("¿Puedo comer la tarta de la casa?")\n',
+      steps: [["Dentro de <code>send</code>, añade el texto a <code>history</code> como <code>HumanMessage</code>. Puedes borrar el <code>pass</code>.", "    history.append(HumanMessage(text))"], ["Llama al modelo con todo el <code>history</code>.", "    response = model.invoke(history)"], ["Guarda la respuesta en <code>history</code>.", "    history.append(response)"], ["Imprime la respuesta. En la tercera, Nimbo debería proteger a Ana.", "    print(response.text)"]] } },
+];
+const ERROR_HELP = {
+  en: { SyntaxError: "Python can't read that line. Check brackets, quotes, commas and the colon at the end of for, if or def.", IndentationError: "Check the spaces at the start of the line. What goes inside a for or a def is indented 4 spaces.", NameError: "That name doesn't exist yet. Is it misspelled, or is the import or the line that creates it missing?", AttributeError: "That object doesn't have what you're asking for. Check how it's written after the dot.", ImportError: "The package exists, but not that name. Check the spelling and the capitals.", ModuleNotFoundError: "That package doesn't exist. Chapter 1 uses book, langchain.chat_models and langchain.messages.", RateLimitError: "You're sending too many requests at once. Lower max_concurrency.", TypeError: "You're using a value of the wrong type, or a function is missing something.", ValueError: "The type is right, but that value isn't valid here.", SimulatorLimit: "This is a limit of the game's simulator. It may be valid in real Python.", other: "Look at the line it points to and read the message calmly: it says what it was expecting." },
+  es: { SyntaxError: "Python no entiende esa línea. Revisa paréntesis, comillas, comas y los dos puntos al final de for, if o def.", IndentationError: "Revisa los espacios al principio de la línea. Lo que va dentro de un for o un def lleva 4 espacios.", NameError: "Ese nombre todavía no existe. ¿Está mal escrito, o falta el import o la línea que lo crea?", AttributeError: "Ese objeto no tiene lo que le pides. Revisa cómo está escrito después del punto.", ImportError: "El paquete existe, pero ese nombre no. Revisa la ortografía y las mayúsculas.", ModuleNotFoundError: "Ese paquete no existe. En el capítulo 1 se usan book, langchain.chat_models y langchain.messages.", RateLimitError: "Envías demasiadas peticiones a la vez. Baja max_concurrency.", TypeError: "Usas un valor del tipo equivocado o a una función le falta algo.", ValueError: "El tipo es correcto, pero ese valor no vale aquí.", SimulatorLimit: "Es un límite del simulador del juego. En Python de verdad puede ser válido.", other: "Mira la línea que señala y lee el mensaje con calma: dice qué esperaba encontrar." },
+};
+const labOpen = l => !!progress[l.needs];
+const labPending = () => LABS.find(l => labOpen(l) && !progress[l.id]);
+const draftKey = id => `game-code-${lang}-${id}`;
+let labTimer = 0, playTimer = 0;
+
+function openLab() {
+  stopInput(); talk = null;
+  const l = labPending() || [...LABS].reverse().find(labOpen);
+  if (!l) { talk = { id: "pc", i: 0 }; return renderDialog(true); }
+  showScreen("lab"); startLab(l.id); scrollTo(0, 0);
+}
+function startLab(id) {
+  lab = { id, def: LABS.find(l => l.id === id), passed: [], ran: false, hint: false, result: null };
+  renderLab(); $("#code").focus({ preventScroll: true });
+}
+function closeLab() { clearTimeout(labTimer); clearInterval(playTimer); lab = null; showScreen("world"); closeTalk(); }
+
+function renderLab() {
+  clearTimeout(labTimer); clearInterval(playTimer);
+  const T = lab.def[lang];
+  $("#lab").innerHTML = `<div class="nb-tabs">${LABS.map((l, i) => `<button class="btn" data-lab="${l.id}" aria-pressed="${l.id === lab.id}" ${labOpen(l) ? "" : `disabled title="${t("labLocked")(NPCS[l.needs].name)}"`}>${i + 1}. ${labOpen(l) ? l[lang].title : "?"}${progress[l.id] ? " ✓" : ""}</button>`).join("")}</div>
+    <h2>${T.title}</h2><p class="lab-intro">${T.intro}</p>
+    <div class="lab-guide"><div class="sprite mob"></div><div id="guide" aria-live="polite"></div></div>
+    <div class="ide"><div class="ide-bar"><span>practice.py</span><span>${t("labSim")}</span></div>
+      <div class="ide-body"><pre id="gutter" aria-hidden="true"></pre><div class="ide-code"><pre id="paint" aria-hidden="true"></pre>
+        <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="${t("labEditor")}" aria-describedby="labKeys"></textarea></div></div></div>
+    <p class="muted" id="labKeys">${t("labKeys")}</p>
+    <div class="row"><button class="btn primary" id="labRun">▶ ${t("labRun")}</button><button class="btn" id="labHint">${t("labHint")}</button><button class="btn" id="labReset">${t("labReset")}</button><button class="btn" id="labExit">${t("labExit")}</button></div>
+    <div id="labOut" aria-live="polite"></div>`;
+  $("#lab .sprite").style.backgroundImage = SHEETS.nimbo;
+  const code = $("#code"); code.value = store.get(draftKey(lab.id)) ?? T.code;
+  code.selectionStart = code.selectionEnd = code.value.length;
+  if (code.value === T.code && lab.id === "lab1") code.selectionStart = code.selectionEnd = T.code.indexOf("\n") + 1;
+  code.oninput = () => { store.set(draftKey(lab.id), code.value); lab.errorLine = 0; paintCode(); clearTimeout(labTimer); labTimer = setTimeout(watchCode, 400); };
+  code.onscroll = () => { $("#paint").scrollLeft = code.scrollLeft; };
+  code.onkeydown = editorKey;
+  $("#labRun").onclick = runLab;
+  $("#labHint").onclick = () => { lab.hint = !lab.hint; renderGuide(); };
+  $("#labReset").onclick = () => { code.focus(); code.select(); insertCode(T.code); lab.ran = false; lab.result = null; $("#labOut").innerHTML = ""; watchCode(); };  // Ctrl+Z lo deshace
+  $("#labExit").onclick = closeLab;
+  $$("[data-lab]").forEach(b => b.onclick = () => startLab(b.dataset.lab));
+  paintCode(); watchCode();
+}
+const insertCode = text => { if (!document.execCommand("insertText", false, text)) { const c = $("#code"); c.setRangeText(text, c.selectionStart, c.selectionEnd, "end"); c.oninput(); } };
+function editorKey(e) {
+  const c = e.target, start = c.value.lastIndexOf("\n", c.selectionStart - 1) + 1, before = c.value.slice(start, c.selectionStart);
+  if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  if (e.key === "Tab") {
+    e.preventDefault();
+    if (!e.shiftKey) return insertCode("    ");
+    const n = /^ {0,4}/.exec(c.value.slice(start))[0].length, at = c.selectionStart;
+    if (n) { c.setSelectionRange(start, start + n); document.execCommand("delete"); c.selectionStart = c.selectionEnd = Math.max(start, at - n); }
+  } else if (e.key === "Enter") {
+    e.preventDefault();
+    insertCode("\n" + /^ */.exec(before)[0] + (/:\s*(#.*)?$/.test(before) ? "    " : ""));
+  } else if (e.key === "Backspace" && c.selectionStart === c.selectionEnd && before && /^( {4})+$/.test(before)) {
+    e.preventDefault(); c.setSelectionRange(c.selectionStart - 4, c.selectionStart); document.execCommand("delete");
+  }
+}
+const PAINT = new RegExp(`(#.*)|([fFrR]?(?:"""[\\s\\S]*?"""|"(?:\\\\.|[^"\\\\\\n])*"?|'(?:\\\\.|[^'\\\\\\n])*'?))|\\b(${KEYWORDS.join("|")})\\b|\\b(\\d+)\\b`, "g");
+function paintCode() {
+  const src = $("#code").value; let html = "", at = 0;
+  for (const m of src.matchAll(PAINT)) {
+    html += escHTML(src.slice(at, m.index)) + `<span class="${m[1] ? "c-com" : m[2] ? "c-str" : m[3] ? "c-key" : "c-num"}">${escHTML(m[0])}</span>`;
+    at = m.index + m[0].length;
+  }
+  $("#paint").innerHTML = html + escHTML(src.slice(at)) + "\n";
+  const lines = src.split("\n").length;
+  $("#gutter").innerHTML = Array.from({ length: lines }, (_, i) => i + 1 === lab.errorLine ? `<b>${i + 1}</b>` : i + 1).join("\n");
+  $("#code").style.height = $("#paint").style.minHeight = Math.max(lines + 1, 8) * 1.5 + "em";
+}
+/* Mientras escribes, el programa se prueba en silencio para que la guía avance contigo. */
+function watchCode() {
+  if (!lab) return;
+  const r = runPython($("#code").value);
+  if (r.parsed) lab.passed = lab.def.oks.map(ok => !!ok(r, lab.ran));
+  renderGuide();
+}
+function renderGuide() {
+  const steps = lab.def[lang].steps, i = lab.passed.indexOf(false), at = lab.passed.length ? i : 0;
+  if (at !== lab.step) { lab.step = at; lab.hint = false; }
+  $("#guide").innerHTML = at < 0 ? `<b>${t("labReady")}</b><br>${t(progress[lab.id] ? "labAgain" : "labReadyText")}`
+    : `<span class="muted">${t("labStep")(at + 1, steps.length)}</span><br>${steps[at][0]}${lab.hint ? `<pre>${escHTML(steps[at][1])}</pre>` : ""}`;
+  $("#labHint").disabled = at < 0;
+  $("#labHint").textContent = t(lab.hint ? "labHintHide" : "labHint");
+}
+function runLab() {
+  clearTimeout(labTimer); clearInterval(playTimer);
+  const r = runPython($("#code").value), first = !progress[lab.id];
+  lab.ran = true;
+  lab.passed = lab.def.oks.map(ok => !!ok(r, true));
+  const done = !r.error && lab.passed.every(Boolean);
+  if (done) { progress[lab.id] = true; save(); renderGoal(); }
+  lab.errorLine = r.error?.line || 0; paintCode(); renderGuide();
+  const e = r.error, next = done && LABS[LABS.indexOf(lab.def) + 1];
+  const steps = lab.def[lang].steps;
+  $("#labOut").innerHTML = `<div class="console"><span class="dim">$ uv run practice.py</span><pre id="stdout"></pre>${e ? `<pre class="err">Traceback (most recent call last):\n  File "practice.py", line ${e.line}\n${escHTML(($("#code").value.split("\n")[e.line - 1] || "").replace(/^\s*/, "    "))}\n${e.type}${e.message ? ": " + escHTML(e.message) : ""}</pre>` : ""}</div>
+    ${e ? `<p><b>${t("labErrorAt")(e.line)}</b> ${ERROR_HELP[lang][e.type] || ERROR_HELP[lang].other}</p>` : ""}
+    <h2>${t("labTests")(lab.passed.filter(Boolean).length, steps.length)}</h2>
+    <ul class="tests">${steps.map((s, i) => `<li class="${lab.passed[i] ? "pass" : ""}"><b>${lab.passed[i] ? "✓" : "✗"}</b> <span>${s[0]}</span></li>`).join("")}</ul>
+    ${done ? `<p><b>${t("labDone")}</b> ${next && !labOpen(next) ? t("labNextLocked")(NPCS[next.needs].name) : next ? "" : t("labAll")(CHAPTER + "exercise/TASK.md")}</p>
+      ${next && labOpen(next) ? `<button class="btn primary" id="labNext">${t("labNext")}: ${next[lang].title}</button>` : ""}` : ""}`;
+  // La salida se muestra al ritmo en que se imprimió: así stream se ve llegar.
+  const parts = r.out, out = $("#stdout"); let n = 0;
+  const show = () => { out.textContent = parts.slice(0, n).join(""); };
+  if (r.calls.some(c => c.kind === "stream") && parts.length > 2) {
+    const each = Math.ceil(parts.length / 40);
+    playTimer = setInterval(() => { n += each; show(); if (n >= parts.length) clearInterval(playTimer); }, 90);
+  } else { n = parts.length; show(); if (!parts.length && !e) out.innerHTML = `<span class="dim">${t("labSilent")}</span>`; }
+  if (first && done) $$("[data-lab]").forEach(b => { if (b.dataset.lab === lab.id) b.textContent += " ✓"; });
+  if ($("#labNext")) { $("#labNext").onclick = () => startLab(next.id); }
+  if (done) ($("#labNext") || $("#labExit")).focus({ preventScroll: true });
+  $("#labOut").scrollIntoView({ block: "nearest" });
+}
+
+/* Cuaderno: se puede consultar siempre, también en mitad de un combate. */
+let nbPage = null;
+function openNotebook(page) {
+  const known = PAGES.filter(p => progress[p]);
+  nbPage = progress[page] ? page : known.includes(nbPage) ? nbPage : known[known.length - 1];
+  menu = false; stopInput(); renderNotebook();
+  if (!$("#notebook").open) $("#notebook").showModal();
+  $("#notebook [aria-pressed=true]")?.focus();
+}
+function renderNotebook() {
+  const L = nbPage && LESSONS[nbPage][lang], codes = L ? L.tries.map((x, i) => [x.label, tryCode(nbPage, i)]).filter(c => c[1]) : [];
+  $("#notebook").innerHTML = `<div class="nb-head"><h2 id="nbTitle">${t("notebook")}</h2><button class="btn" id="nbClose">${t("close")}</button></div>
+    <div class="nb-tabs">${PAGES.map((p, i) => progress[p] ? `<button class="btn" data-page="${p}" aria-pressed="${p === nbPage}">${i + 1}. ${LESSONS[p][lang].title}</button>` : `<button class="btn" disabled aria-label="${t("nbLocked")}">${i + 1}. ?</button>`).join("")}</div>
+    ${L ? `<h2>${L.title}</h2>${pointsHTML(nbPage)}${codes.map(([label, c]) => `<b>${label}</b><pre>${escHTML(c)}</pre>`).join("")}<a href="${CHAPTER}README.md">${t("chapter")}</a>` : `<p>${t("nbEmpty")}</p>`}`;
+  $("#nbClose").onclick = () => $("#notebook").close();
+  $$("[data-page]").forEach(b => b.onclick = () => { nbPage = b.dataset.page; renderNotebook(); $(`[data-page="${nbPage}"]`).focus(); });
+}
+$("#nbBtn").onclick = () => openNotebook(battle && BOSS_PAGE[battle.id]);
+$("#notebook").onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close(); };
+$("#notebook").onclose = () => { if (!busy()) $("#viewport").focus({ preventScroll: true }); };
+
+/* ------------------------------------------------------------------
+   Combates. El estado guarda claves, no textos, para cambiar de idioma.
+------------------------------------------------------------------- */
+const BOSS_PAGE = { amnesia: "nimbo", e429: "teo" };  // página del cuaderno que ayuda con cada jefe
+function startBattle(id) {
+  talk = null; stopInput();
+  battle = id === "amnesia"
+    ? { id, turn: 0, log: ["sys", "h1"], picked: new Set(), patience: 3, spent: 0, full: 0, phase: "pick" }
+    : { id, done: 0, left: WINDOWS, conc: 3, rows: [], phase: "pick" };
+  showScreen("battle");
+  renderBattle(true); scrollTo(0, 0);
+}
+function endBattle() {
+  battle = null;
+  showScreen("world"); closeTalk();
+}
+const roleOf = k => k === "sys" ? "system" : k[0] === "h" ? "human" : "ai";
+const sentKeys = () => battle.log.filter((k, i) => i === battle.log.length - 1 || battle.picked.has(k));
+const sumTokens = keys => keys.reduce((n, k) => n + estTokens(TALK[lang][k]), 0);
+
+/* Regla del combate 1: el modelo solo conoce los datos que hay en `keys`. */
+function judge(turn, keys, tokens) {
+  if (tokens > LIMIT) return { kind: "over", tokens };
+  const known = new Set(keys.flatMap(k => FACTS[k] || []));
+  const missing = NEEDS[turn].filter(f => !known.has(f));
+  return missing.length ? { kind: "miss", missing } : { kind: "ok" };
+}
+function sendMessages() {
+  const keys = sentKeys(), tokens = sumTokens(keys), b = battle;
+  b.result = judge(b.turn, keys, tokens); b.phase = "result";
+  if (b.result.kind === "ok") { b.spent += tokens; b.full += sumTokens(b.log); b.won = b.turn === NEEDS.length - 1; }
+  else b.patience--;
+  renderBattle(true);
+}
+function afterMessages() {
+  const b = battle;
+  if (b.won) return win();
+  if (b.patience === 0) { b.phase = "lose"; return renderBattle(true); }
+  if (b.result.kind === "ok") {
+    b.turn++; b.log.push(`a${b.turn}`, `h${b.turn + 1}`); b.picked = new Set();
+  }
+  b.phase = "pick"; renderBattle(true);
+}
+/* Regla del combate 2: lo que pasa del límite vuelve a la cola y cuesta esperar. */
+function sendBatch() {
+  const b = battle, sent = Math.min(b.conc, TOTAL - b.done), limit = serverLimit(b.done), ok = Math.min(sent, limit);
+  const before = b.done;
+  b.done += ok; b.left = Math.max(0, b.left - (sent > ok ? 2 : 1));
+  b.rows.push({ sent, ok });
+  b.busy = before < RUSH && b.done >= RUSH && b.done < TOTAL;
+  if (b.done >= TOTAL) b.phase = "result";
+  else if (b.left === 0) b.phase = "lose";
+  renderBattle(b.phase !== "pick");
+}
+function win() { progress[battle.id] = true; save(); battle.phase = "win"; renderGoal(); renderBattle(true); }
+
+function stageHTML() {
+  const b = battle, am = b.id === "amnesia";
+  const foe = b.phase === "win" ? 0 : am ? 1 - (b.turn + (b.result?.kind === "ok" && b.phase === "result" ? 1 : 0)) / NEEDS.length : 1 - b.done / TOTAL;
+  const own = am ? b.patience / 3 : b.left / WINDOWS;
+  const bar = (v, cls) => `<div class="bar ${cls}"><i style="width:${v * 100}%"></i></div>`;
+  return `<div class="stage">
+    <div class="fighter"><div class="sprite" id="sprMe"></div><b>${t("you")}</b><span>${t(am ? "patience" : "windows")}: ${am ? b.patience : b.left}</span>${bar(own, "")}</div>
+    <div class="fighter"><div class="sprite mob" id="sprFoe"></div><b>${NPCS[b.id].name}</b><span>${Math.round(foe * 100)}%</span>${bar(foe, "foe")}</div></div>`;
+}
+function pickMessagesHTML() {
+  const b = battle, T = TALK[lang], last = b.log.length - 1, n = sumTokens(sentKeys());
+  return `<p>${t("amIntro")}</p>
+    ${b.log.map((k, i) => `<label class="msg"><input type="checkbox" data-k="${k}" ${i === last ? "checked disabled" : b.picked.has(k) ? "checked" : ""}>
+      <span class="role ${roleOf(k)}">${roleOf(k)}</span><span class="txt">${T[k]}${i === last ? ` <span class="muted">(${t("current")})</span>` : ""}</span><span class="tok">~${estTokens(T[k])}</span></label>`).join("")}
+    <div class="meter${n > LIMIT ? " over" : ""}" aria-live="polite">${t("window")}: <b>~${n} / ${LIMIT}</b> ${t("tokens")}
+      <div class="bar"><i style="width:${Math.min(100, n / LIMIT * 100)}%"></i></div>${n > LIMIT ? `<b>${t("over")}</b>` : ""}</div>
+    <div class="row"><button class="btn primary" id="go">${t("sendList")}</button><button class="btn" id="nbHelp">${t("open")}</button><button class="btn" id="flee">${t("flee")}</button></div>`;
+}
+function messageResultHTML() {
+  const { result: r, turn } = battle, T = TALK[lang], ok = r.kind === "ok";
+  const reply = ok ? T[`a${turn + 1}`] : r.kind === "miss" ? (turn === 4 ? T.miss5 : T.miss[r.missing[0]]) : null;
+  const why = ok ? t("okWhy")[turn] : r.kind === "over" ? t("overWhy")(r.tokens) : t("missWhy")(r.missing.map(f => t("facts")[f]).join(lang === "es" ? " ni " : " or "));
+  return `<div class="result${ok ? " good" : ""}"><p class="muted">Ana: ${T[`h${turn + 1}`]}</p>
+    ${reply ? `<p>${t("says")} <b>“${reply}”</b></p>` : ""}
+    <div class="verdict">${t(ok ? "good" : r.kind === "over" ? "error" : "bad")}</div><p>${why}</p>
+    <div class="row"><button class="btn primary" id="go">${t("cont")}</button>${ok ? "" : `<button class="btn" id="nbHelp">${t("open")}</button>`}</div></div>`;
+}
+function batchHTML() {
+  const b = battle, r = b.rows[b.rows.length - 1], over = b.phase === "result";
+  return `<p>${t("rlIntro")}</p>
+    <div>${t("rlQueue")(b.done)}</div>
+    <div class="queue" aria-hidden="true">${Array.from({ length: TOTAL }, (_, i) => `<i class="${i < b.done ? "done" : ""}"></i>`).join("")}</div>
+    ${over ? "" : `<div class="row conc" role="group" aria-label="max_concurrency"><code>${t("rlPick")} =</code>${[1, 2, 3, 4, 5, 6].map(n => `<button class="btn" data-c="${n}" aria-pressed="${n === b.conc}">${n}</button>`).join("")}</div>`}
+    <p aria-live="polite" style="margin:12px 0">${r ? (r.sent > r.ok ? t("rlBad")(r.sent, r.ok) : t(over ? "rlFull" : "rlOk")(r.sent)) : ""}${b.busy ? ` <b>${t("rlBusy")}</b>` : ""}</p>
+    <div class="row"><button class="btn primary" id="go">${t(over ? "cont" : "rlSend")}</button>${over ? "" : `<button class="btn" id="nbHelp">${t("open")}</button><button class="btn" id="flee">${t("flee")}</button>`}</div>
+    ${b.rows.length ? tableHTML() : ""}`;
+}
+function tableHTML() {
+  return `<table><tr>${t("rlCols").map(c => `<th>${c}</th>`).join("")}</tr>
+    ${battle.rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.sent}</td><td>${r.ok}</td><td>${r.sent - r.ok}</td></tr>`).join("")}</table>`;
+}
+function endHTML() {
+  const b = battle, p = b.id === "amnesia" ? "am" : "rl";
+  if (b.phase === "lose") return `<h2 tabindex="-1">${t(p + "Lose")}</h2><p>${t(p + "LoseText")}</p>
+    <div class="row"><button class="btn primary" id="retry">${t("retry")}</button><button class="btn" id="nbHelp">${t("open")}</button><button class="btn" id="flee">${t("back2")}</button></div>${p === "rl" ? tableHTML() : ""}`;
+  const esc = escHTML(CODE[b.id]).replace("the whole list, every time", lang === "es" ? "toda la lista, cada vez" : "the whole list, every time");
+  return `<h2 tabindex="-1">${t(p + "Win")}</h2>
+    <p>${p === "am" ? t("amStats")(b.spent, b.full) : t("rlStats")(b.left)}</p>
+    <p>${t(p + "Learn")}</p><pre>${esc}</pre><p class="muted">${t(p + "Note")}</p>
+    <div class="row"><button class="btn primary" id="flee">${t("back2")}</button>
+      <a class="btn" href="${CHAPTER}README.md">${t("chapter")}</a><a class="btn" href="${CHAPTER}exercise/TASK.md">${t("exercise")}</a></div>`;
+}
+function renderBattle(focus) {
+  const b = battle, el = $("#battle"), am = b.id === "amnesia";
+  const body = b.phase === "win" || b.phase === "lose" ? endHTML() : am ? (b.phase === "pick" ? pickMessagesHTML() : messageResultHTML()) : batchHTML();
+  el.innerHTML = stageHTML() + `<div class="panel">${body}</div>`;
+  $("#sprMe").style.backgroundImage = SHEETS.player; $("#sprMe").style.backgroundPositionY = `${200 / 3}%`;
+  $("#sprFoe").style.backgroundImage = SHEETS[b.id];
+  if (am && b.phase === "result" && focus) $(b.result.kind === "ok" ? "#sprFoe" : "#sprMe").parentElement.classList.add("hit");
+  const on = (id, fn) => { const n = $(id, el); if (n) n.onclick = fn; };
+  on("#nbHelp", () => openNotebook(BOSS_PAGE[b.id])); on("#flee", endBattle); on("#retry", () => startBattle(b.id));
+  on("#go", am ? (b.phase === "pick" ? sendMessages : afterMessages) : (b.phase === "pick" ? sendBatch : win));
+  $$("[data-k]", el).forEach(i => i.onchange = () => {
+    i.checked ? b.picked.add(i.dataset.k) : b.picked.delete(i.dataset.k);
+    renderBattle(); $(`[data-k="${i.dataset.k}"]`).focus({ preventScroll: true });
+  });
+  $$("[data-c]", el).forEach(i => i.onclick = () => { b.conc = +i.dataset.c; renderBattle(); $(`[data-c="${b.conc}"]`).focus({ preventScroll: true }); });
+  if (!am && b.phase === "pick" && b.rows.length && !focus && document.activeElement === document.body) $("#go").focus({ preventScroll: true });
+  if (focus) (b.phase === "pick" && $("[data-k]:enabled, [data-c][aria-pressed=true]", el) || $("#go, #retry, #flee", el)).focus({ preventScroll: true });
+}
+
+/* ------------------------------------------------------------------
+   Entrada, idioma y arranque
+------------------------------------------------------------------- */
+const KEYS = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
+/* Con teclado, las flechas mueven el foco entre los controles de la pantalla activa y Enter elige. */
+function controls() {
+  const zone = $("#notebook").open ? "#notebook" : talk ? "#dialog" : menu ? "header, #goal, #world > p" : "header, #goal, #lesson, #battle, #lab";
+  return $$(zone).flatMap(z => $$("button:enabled, a[href], input:enabled, textarea", z)).filter(el => el.offsetParent);
+}
+function moveFocus(dir) {
+  const list = controls(), cur = document.activeElement, at = list.indexOf(cur);
+  if (at < 0) return list[0]?.focus();
+  if (dir === "left" || dir === "right") return list[clamp(at + DELTA[dir][0], 0, list.length - 1)].focus();
+  const sign = DELTA[dir][1], c = cur.getBoundingClientRect(), mid = q => q.left + q.width / 2;
+  const next = list.map(el => ({ el, q: el.getBoundingClientRect() }))
+    .map(o => ({ ...o, gap: sign > 0 ? o.q.top - c.bottom : c.top - o.q.bottom })).filter(o => o.gap > -4)
+    .sort((a, b) => Math.abs(a.gap - b.gap) > 8 ? a.gap - b.gap : Math.abs(mid(a.q) - mid(c)) - Math.abs(mid(b.q) - mid(c)))[0];
+  // Si lo siguiente aún no se ve, primero desplaza la página para poder leer lo que hay en medio.
+  const box = $("#notebook").open ? $("#notebook") : document.scrollingElement;
+  const area = box === document.scrollingElement ? { top: 0, bottom: innerHeight } : box.getBoundingClientRect();
+  if (!next || next.q.top < area.top || next.q.bottom > area.bottom) {
+    const before = box.scrollTop; box.scrollTop += sign * 140;
+    if (box.scrollTop !== before) return;
+  }
+  next?.el.focus();
+}
+function openMenu() { menu = true; stopInput(); $("#nbBtn").focus(); }
+let walkKey = null;  // una flecha que venía de caminar no debe mover la selección al abrirse un diálogo
+addEventListener("keydown", e => {
+  if (lab && !$("#notebook").open && e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!e.repeat) runLab(); return; }
+  if (e.target.id === "code") { if (e.code === "Escape") $("#labRun").focus(); return; }  // dentro del editor, las teclas escriben
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const nb = $("#notebook"), dir = KEYS[e.code];
+  if (e.code === "KeyN" && !e.repeat) return nb.open ? nb.close() : openNotebook(battle && BOSS_PAGE[battle.id]);
+  if (e.code === "Escape" && !nb.open) {
+    if (talk) return closeTalk();
+    if (menu) return $("#viewport").focus({ preventScroll: true });
+    if (lab) return closeLab();
+    if (!lesson && !battle) return openMenu();
+  }
+  if (dir) {
+    e.preventDefault();
+    if (!busy()) { walkKey = e.code; return press(dir); }
+    if (!(e.repeat && walkKey === e.code)) { walkKey = null; moveFocus(dir); }
+    return;
+  }
+  const enter = e.code === "Enter" || e.code === "NumpadEnter";
+  if (enter && e.repeat) return e.preventDefault();  // mantener Enter no salta pantallas
+  if (enter && e.target.type === "checkbox") { e.preventDefault(); return e.target.click(); }
+  if ((enter || e.code === "Space") && !e.target.closest?.("button, a, input") && (talk || !busy())) { e.preventDefault(); if (!e.repeat) interact(); }
+});
+$("#viewport").addEventListener("focus", () => { menu = false; });
+addEventListener("pointerdown", () => { menu = false; });
+addEventListener("keyup", e => { if (KEYS[e.code]) release(KEYS[e.code]); });
+addEventListener("blur", stopInput);
+addEventListener("resize", layout);
+$$("[data-dir]").forEach(b => {
+  b.onpointerdown = e => { e.preventDefault(); if (!talk) press(b.dataset.dir); };
+  b.onpointerup = b.onpointerleave = b.onpointercancel = () => release(b.dataset.dir);
+  b.oncontextmenu = e => e.preventDefault();
+});
+$("#act").onclick = interact;
+$("#reset").onclick = () => {
+  Object.keys(progress).forEach(id => delete progress[id]); save();
+  nbPage = null; walk = null; Object.assign(player, START); closeTalk();
+};
+
+function setLang(l) {
+  lang = l === "es" ? "es" : "en";
+  document.documentElement.lang = lang; store.set("lang", lang);
+  const url = new URL(location); url.searchParams.set("lang", lang); history.replaceState(null, "", url);
+  $$("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  $$("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  $$("[data-dir]").forEach(b => b.setAttribute("aria-label", t(b.dataset.dir)));
+  $("#viewport").setAttribute("aria-label", t("office"));
+  $("#back").href = `index.html?lang=${lang}`;
+  document.title = `${t("title")} — LangChain RPG`;
+  renderGoal(); renderDialog(); if (battle) renderBattle(); if (lesson) renderLesson(); if (lab) renderLab();
+  if ($("#notebook").open) renderNotebook();
+}
+function setTheme(th) { document.documentElement.dataset.theme = th; store.set("theme", th); }
+$("#themeBtn").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+$$("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
+
+setTheme(store.get("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+$("#player .sprite").style.backgroundImage = SHEETS.player;
+drawMap(); renderNpcs();
+setLang(new URLSearchParams(location.search).get("lang") || store.get("lang") || "en");
+$("#viewport").focus({ preventScroll: true });
+</script>
+</body>
+</html>

@@ -223,6 +223,7 @@ footer { border-top: 1px solid var(--border); padding: 28px 20px; text-align: ce
       <a href="#cycle" data-i18n="nav.cycle"></a>
       <a href="#roadmap" data-i18n="nav.roadmap"></a>
       <a href="#quiz" data-i18n="nav.quiz"></a>
+      <a href="game.html" data-game data-i18n="nav.game"></a>
     </nav>
     <div class="seg" role="group" aria-label="Language">
       <button data-lang="en" aria-pressed="true">EN</button>
@@ -241,6 +242,7 @@ footer { border-top: 1px solid var(--border); padding: 28px 20px; text-align: ce
   <p class="lead" data-i18n="hero.lead"></p>
   <div class="row">
     <a class="btn primary" href="#map" data-i18n="hero.start"></a>
+    <a class="btn" href="game.html" data-game data-i18n="hero.game"></a>
     <a class="btn" id="repoLink" href="../README.md" data-i18n="hero.repo"></a>
   </div>
   <div class="stats">
@@ -568,11 +570,11 @@ const QUIZ = {
 const I18N = {
   en: {
     "brand.by": "by building",
-    "nav.map": "Map", "nav.engines": "Engines", "nav.memory": "Memory", "nav.calls": "invoke · stream · batch", "nav.cycle": "How it works", "nav.roadmap": "Roadmap", "nav.quiz": "Quiz",
+    "nav.map": "Map", "nav.engines": "Engines", "nav.memory": "Memory", "nav.calls": "invoke · stream · batch", "nav.cycle": "How it works", "nav.roadmap": "Roadmap", "nav.quiz": "Quiz", "nav.game": "Game",
     "hero.kicker": "Interactive guide · Python · LangChain 1.x",
     "hero.title": "Learn LangChain by building",
     "hero.lead": "A hands-on book to learn the LangChain ecosystem — LangChain, LangGraph, LangSmith and Deep Agents — one chapter and one project at a time, using the current API and only <b>free</b> models.",
-    "hero.start": "Start exploring ↓", "hero.repo": "Read the book on GitHub",
+    "hero.start": "Start exploring ↓", "hero.game": "Play chapter 1", "hero.repo": "Read the book on GitHub",
     "hero.statDone": "chapters written", "hero.statParts": "parts", "hero.statCost": "model cost", "hero.statEngines": "interchangeable engines",
     "map.title": "The ecosystem map",
     "map.lead": "“LangChain” today is a family of pieces stacked on each other. Click a piece to see what it is and when you'll use it.",
@@ -613,11 +615,11 @@ const I18N = {
   },
   es: {
     "brand.by": "construyendo",
-    "nav.map": "Mapa", "nav.engines": "Motores", "nav.memory": "Memoria", "nav.calls": "invoke · stream · batch", "nav.cycle": "Cómo funciona", "nav.roadmap": "Temario", "nav.quiz": "Autoevaluación",
+    "nav.map": "Mapa", "nav.engines": "Motores", "nav.memory": "Memoria", "nav.calls": "invoke · stream · batch", "nav.cycle": "Cómo funciona", "nav.roadmap": "Temario", "nav.quiz": "Autoevaluación", "nav.game": "Juego",
     "hero.kicker": "Guía interactiva · Python · LangChain 1.x",
     "hero.title": "Aprende LangChain construyendo",
     "hero.lead": "Un libro práctico para aprender el ecosistema LangChain — LangChain, LangGraph, LangSmith y Deep Agents — capítulo a capítulo y proyecto a proyecto, con la API vigente y solo modelos <b>gratuitos</b>.",
-    "hero.start": "Empieza a explorar ↓", "hero.repo": "Lee el libro en GitHub",
+    "hero.start": "Empieza a explorar ↓", "hero.game": "Juega el capítulo 1", "hero.repo": "Lee el libro en GitHub",
     "hero.statDone": "capítulos escritos", "hero.statParts": "partes", "hero.statCost": "coste en modelos", "hero.statEngines": "motores intercambiables",
     "map.title": "El mapa del ecosistema",
     "map.lead": "“LangChain” hoy es una familia de piezas apiladas. Haz clic en una pieza para ver qué es y cuándo la usarás.",
@@ -686,6 +688,7 @@ function setLang(l) {
   $$("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
   $$("[data-i18n]").forEach(el => { el.innerHTML = t(el.dataset.i18n); });
   document.title = lang === "es" ? "Aprende LangChain construyendo — Guía interactiva" : "Learn LangChain by building — Interactive guide";
+  $$("[data-game]").forEach(a => { a.href = `game.html?lang=${lang}`; });
   $("#repoLink").href = REPO_BASE + (lang === "es" ? "README.es.md" : "README.md");
   renderPiece(currentPiece); renderProfile(currentProfile); renderMemory();
   renderCycle(); renderRoadmap(); renderQuiz(); resetCalls();

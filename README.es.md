@@ -1,6 +1,6 @@
 # Aprende LangChain construyendo
 
-[English](README.md) · **Español** · 🌐 [Guía interactiva](https://TU-USUARIO.github.io/TU-REPO/?lang=es) ([código](docs/index.html))
+[English](README.md) · **Español** · 🎮 [**Jugar**](https://xcerox.github.io/lang-framework-course-game/game.html?lang=es) · 🌐 [Guía interactiva](https://xcerox.github.io/lang-framework-course-game/?lang=es)
 
 Libro-guía práctico para aprender el ecosistema LangChain **en Python**, con la API vigente
 (LangChain 1.x, LangGraph 1.x), siguiendo el orden de los cursos de
@@ -116,15 +116,41 @@ El temario es vivo: se ajusta según cómo te vaya en cada capítulo.
 
 ---
 
+## Aprende jugando
+
+**▶ [Juega a *Ventana de contexto* en tu navegador](https://xcerox.github.io/lang-framework-course-game/game.html?lang=es)**. No hay que instalar nada.
+
+Es un RPG corto que enseña el capítulo 1. La cafetería Nube abre en una hora y su asistente, Nimbo, está
+roto: olvida lo que le dicen los clientes y, cuando hay cola, deja a gente sin respuesta.
+
+- **Primero aprendes.** Cada persona del equipo te enseña una idea con algo que probar: conectar un
+  modelo, `invoke`, los mensajes y sus roles, por qué el modelo no tiene memoria, `stream` y `batch`.
+- **Llevas un cuaderno.** Cada lección se convierte en una página que puedes abrir cuando quieras, también
+  en mitad de un combate.
+- **Después llegan los jefes.** Para vencer a **Amnesia** eliges qué mensajes envías al modelo. Para
+  vencer a **Error 429** ajustas `max_concurrency`.
+- **Escribes código.** El PC de prácticas tiene un editor y una consola, con seis prácticas guiadas paso a
+  paso. Cuando algo falla, ves la línea y una explicación.
+
+| Tecla | Qué hace |
+|-------|----------|
+| Flechas / WASD | Caminar o moverte entre opciones |
+| Enter | Hablar, elegir |
+| N | Abrir o cerrar el cuaderno |
+| Esc | Menú, o salir del editor de código |
+| Ctrl+Enter | Ejecutar tu código en el PC de prácticas |
+
+El PC de prácticas usa un simulador, no un modelo real: entiende la pequeña parte de Python que necesitan
+estas prácticas y no hace llamadas de red. El juego complementa el
+[ejercicio del capítulo 1](chapters/01-models-and-messages/exercise/TASK.md), no lo sustituye.
+
 ## La guía interactiva
 
-[`docs/index.html`](docs/index.html) es una página autocontenida (sin dependencias ni compilación)
-con el mapa del ecosistema explorable, el cambio entre los dos motores, un simulador de cómo crecen
-los tokens con el historial, demos de `invoke` / `stream` / `batch`, el temario y una
-autoevaluación. Está en inglés por defecto y cambia a español con un clic (o con `?lang=es`).
+**[Abrir la guía](https://xcerox.github.io/lang-framework-course-game/?lang=es)**: el mapa del ecosistema explorable, el cambio entre los dos motores,
+un simulador de cómo crecen los tokens con el historial, demos de `invoke` / `stream` / `batch`, el
+temario y una autoevaluación.
 
-GitHub muestra los `.html` como código fuente. Para verla como página:
-
-- **GitHub Pages** (gratis, sin servidor): *Settings → Pages → Build and deployment → Deploy from a
-  branch → `main` / `/docs`*. Quedará en `https://TU-USUARIO.github.io/TU-REPO/`.
-- **En local**: abre `docs/index.html` en cualquier navegador.
+La guía y el juego son archivos autocontenidos ([`docs/index.html`](docs/index.html) y
+[`docs/game.html`](docs/game.html)), sin dependencias ni compilación. Están en inglés por defecto y
+cambian a español con un clic (o con `?lang=es`). Para usarlos sin conexión, clona el repo y abre los
+archivos en cualquier navegador.
