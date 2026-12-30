@@ -121,7 +121,9 @@ El temario es vivo: se ajusta según cómo te vaya en cada capítulo.
 **▶ [Juega a *Ventana de contexto* en tu navegador](https://xcerox.github.io/lang-framework-course-game/game.html?lang=es)**. No hay que instalar nada.
 
 Es un RPG corto que enseña el capítulo 1. La cafetería Nube abre en una hora y su asistente, Nimbo, está
-roto: olvida lo que le dicen los clientes y, cuando hay cola, deja a gente sin respuesta.
+roto: olvida lo que le dicen los clientes y, cuando hay cola, deja a gente sin respuesta. Empiezas en
+casa y cruzas la ciudad hasta una escuela en la que cada piso es un capítulo del libro. El piso 1 ya está
+listo, con aula, tu oficina, cocina, sala de estar, archivo y sala de servidores.
 
 - **Primero aprendes.** Cada persona del equipo te enseña una idea con algo que probar: conectar un
   modelo, `invoke`, los mensajes y sus roles, por qué el modelo no tiene memoria, `stream` y `batch`.
@@ -129,15 +131,21 @@ roto: olvida lo que le dicen los clientes y, cuando hay cola, deja a gente sin r
   en mitad de un combate.
 - **Después llegan los jefes.** Para vencer a **Amnesia** eliges qué mensajes envías al modelo. Para
   vencer a **Error 429** ajustas `max_concurrency`.
-- **Escribes código.** El PC de prácticas tiene un editor y una consola, con seis prácticas guiadas paso a
+- **Escribes código.** El PC de prácticas, que puedes abrir desde cualquier sitio, tiene un editor y una consola, con seis prácticas guiadas paso a
   paso. Cuando algo falla, ves la línea y una explicación.
+
+También funciona en el móvil, mejor en horizontal: una palanca para caminar y un botón rojo para hablar y
+actuar. En el ordenador, todo se puede hacer con el teclado:
 
 | Tecla | Qué hace |
 |-------|----------|
 | Flechas / WASD | Caminar o moverte entre opciones |
 | Enter | Hablar, elegir |
 | N | Abrir o cerrar el cuaderno |
-| Esc | Menú, o salir del editor de código |
+| M | Mapa con las salas y tu próximo objetivo |
+| P | PC de prácticas |
+| E | Ascensor: cambiar de piso o salir a la ciudad |
+| Esc | Pantalla de título (reiniciar, idioma, tema), o salir del editor de código |
 | Ctrl+Enter | Ejecutar tu código en el PC de prácticas |
 
 El PC de prácticas usa un simulador, no un modelo real: entiende la pequeña parte de Python que necesitan

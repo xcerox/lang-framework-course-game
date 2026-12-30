@@ -2,23 +2,28 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Context Window — a LangChain RPG</title>
+<meta name="theme-color" content="#5b3a78">
 <meta name="description" content="A tiny bilingual (English/Spanish) browser RPG where the battle rules are the ideas from chapter 1 of the LangChain book.">
 <style>
+/* Fredoka (SIL Open Font License 1.1, https://github.com/hafontia/Fredoka-One), solo latín básico y español */
+@font-face { font-family: Fredoka; font-weight: 600; font-display: swap; src: url(data:font/woff2;base64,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) format("woff2"); }
 :root {
   color-scheme: light;
-  --bg: #f7f6f3; --surface: #ffffff; --surface-2: #f0eee9; --border: #e2dfd8;
-  --text: #191919; --text-2: #5c5c5c; --accent: #1f6fc9; --accent-soft: #e3effc;
-  --sys: #6b6b6b; --human: #1f6fc9; --ai: #008a17; --bad: #c0341d; --ok: #008a17;
-  --code-bg: #1f2328; --code-text: #e6edf3;
+  --bg: #f3eef8; --surface: #ffffff; --surface-2: #ece4f3; --border: #d9cfe6;
+  --text: #2a2140; --text-2: #5f5575; --accent: #5b3a78; --accent-soft: #e9def3;
+  --bar: #5b3a78; --action: #c23a25; --action-dark: #9c2c1a;
+  --sys: #5f5575; --human: #1f6fc9; --ai: #007a14; --bad: #b8321c; --ok: #007a14;
+  --code-bg: #1f2328; --code-text: #e6edf3; --title: Fredoka, ui-rounded, "Segoe UI", sans-serif;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #121212; --surface: #1b1b1b; --surface-2: #242424; --border: #3a3a3a;
-  --text: #efefef; --text-2: #a3a3a3; --accent: #6db0f7; --accent-soft: #16263a;
-  --sys: #a3a3a3; --human: #6db0f7; --ai: #3ccb52; --bad: #ff7b66; --ok: #3ccb52;
-  --code-bg: #0d1117;
+  --bg: #191428; --surface: #241d38; --surface-2: #30274a; --border: #4a3f69;
+  --text: #f1ecf9; --text-2: #b9aecf; --accent: #cbaaea; --accent-soft: #3b2e5a;
+  --bar: #38264f; --action: #c23a25; --action-dark: #8a2615;
+  --sys: #b9aecf; --human: #7db8f8; --ai: #4fd163; --bad: #ff8a75; --ok: #4fd163;
+  --code-bg: #0f0c19;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -28,44 +33,142 @@ pre { background: var(--code-bg); color: var(--code-text); padding: 14px 16px; b
 a { color: var(--accent); }
 button { font: inherit; cursor: pointer; }
 button:disabled { opacity: .45; cursor: default; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 8px 16px; border-radius: 10px; font-weight: 600; text-decoration: none; display: inline-block; }
-.btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+h1, h2 { font-family: var(--title); font-weight: 600; }
+h2 { font-size: 21px; line-height: 1.25; margin: 0 0 6px; }
+kbd { font: 600 13px/1 inherit; font-family: inherit; background: var(--surface-2); color: var(--accent); border-radius: 6px; padding: 5px 7px; }
+.ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.btn { border: 2px solid var(--border); background: var(--surface); color: var(--text); padding: 8px 16px; border-radius: 12px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn.primary { background: var(--action); color: #fff; border-color: var(--action); }
 .muted { color: var(--text-2); font-size: 14px; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 
-header { border-bottom: 1px solid var(--border); }
-.top { max-width: 800px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 12px; align-items: center; }
-.top a { margin-right: auto; font-size: 14px; }
-.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; padding: 2px; }
-.seg button { border: 0; background: none; color: var(--text-2); padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
-.seg button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
-#themeBtn { border: 1px solid var(--border); background: none; color: var(--text); border-radius: 999px; width: 34px; height: 34px; }
-main { max-width: 800px; margin: 0 auto; padding: 18px 16px 40px; }
-h1 { font-size: 24px; line-height: 1.2; margin: 0 0 4px; }
-h2 { font-size: 20px; margin: 0 0 6px; }
-.goal { margin: 0 0 14px; }
+/* estructura: barra, y debajo el mundo (a pantalla completa) o una lección, combate o práctica */
+.topbar { background: var(--bar); color: #fff; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px max(24px, env(safe-area-inset-right)) 8px max(24px, env(safe-area-inset-left)); }
+.topbar .logo { font: 600 26px/1.1 var(--title); }
+.topbar .place { font-weight: 600; margin-right: auto; }
+.topbar :focus-visible { outline-color: #fff; }
+.topbar .btn { padding: 6px 14px; white-space: nowrap; }
+.seg { display: inline-flex; border: 2px solid var(--border); background: var(--surface); border-radius: 12px; padding: 2px; }
+.seg button { border: 0; background: none; color: var(--text-2); min-width: 40px; padding: 5px 10px; border-radius: 8px; font-size: 14px; font-weight: 700; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+main { max-width: 820px; margin: 0 auto; padding: 20px max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left)); }
+body[data-screen="world"] { overflow: hidden; }
+body[data-screen="world"] #app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+body[data-screen="world"] main { flex: 1; min-height: 0; width: 100%; max-width: none; padding: 20px 24px; }
+body:not([data-screen="world"]) .only-world, body[data-screen="world"] #nbBtn { display: none; }
+#world { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; position: relative; }
 
-/* world: the plane moves opposite to the player inside a clipped viewport */
-.viewport { --t: 32px; position: relative; overflow: hidden; margin: 0 auto; background: #20242e; border-radius: 10px; }
-.viewport:focus-visible { outline-offset: 3px; }
+/* mundo: el plano se mueve al revés que el personaje, dentro de una ventana recortada */
+.mapbox { position: relative; min-width: 0; border-radius: 16px; overflow: hidden; }
+.viewport { --t: 32px; position: absolute; inset: 0; overflow: hidden; background: #262d4b; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.viewport:focus-visible { outline: none; }
+.mapbox:has(.viewport:focus-visible)::after { content: ""; position: absolute; inset: 0; border: 3px solid var(--accent); border-radius: 16px; pointer-events: none; }
 .plane { position: absolute; left: 0; top: 0; will-change: transform; }
 .plane canvas { display: block; image-rendering: pixelated; }
+.plane.enter { animation: enter .3s; }
+@keyframes enter { from { opacity: 0; } }
 .actor { position: absolute; left: 0; top: 0; width: var(--t); height: var(--t); }
 #player::before, #npcs .actor:not(.spot)::before { content: ""; position: absolute; left: 20%; right: 20%; bottom: -3%; height: 14%; border-radius: 50%; background: rgb(20 24 34 / .28); }
 .sprite { position: relative; width: 100%; height: 100%; background-size: 400% 400%; image-rendering: pixelated; }
 .sprite.mob { background-size: 200% 100%; animation: mob 1s steps(2) infinite; }
 @keyframes mob { from { background-position-x: 0; } to { background-position-x: 200%; } }
-.mark { position: absolute; left: 50%; bottom: 96%; transform: translateX(-50%); font: 700 14px/1 monospace; background: #fff; color: #191919; padding: 2px 5px; border-radius: 4px; }
-.dialog { margin-top: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; min-height: 116px; }
-.dialog p { margin: 2px 0 12px; }
-.pad { display: none; margin: 14px auto 0; justify-content: space-between; align-items: center; max-width: 380px; }
-.dpad { display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(2, 52px); gap: 4px; }
-.dpad button, .act { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
-.dpad [data-dir="up"] { grid-column: 2; } .dpad [data-dir="left"] { grid-column: 1; grid-row: 2; }
-.dpad [data-dir="down"] { grid-column: 2; grid-row: 2; } .dpad [data-dir="right"] { grid-column: 3; grid-row: 2; }
-.act { width: 84px; height: 84px; border-radius: 50%; font-weight: 700; }
-@media (pointer: coarse) { .pad { display: flex; } #keys { display: none; } }
+.mark { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); font: 600 16px/1 var(--title); background: #ffcf4a; color: #20264a; padding: 3px 8px; border-radius: 6px; }
+.mark.done { background: #fff; }
+
+/* encima del mapa: lugar, objetivo, acciones, ayuda de teclas y palanca */
+.pills { position: absolute; left: 14px; top: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; max-width: min(460px, calc(100% - 28px)); }
+.pill { background: var(--surface); color: var(--text); border: 0; border-radius: 12px; padding: 8px 14px; font-weight: 600; font-size: 15px; line-height: 1.35; display: flex; gap: 8px; align-items: center; text-align: left; }
+.pill .ic { color: var(--bad); }
+.pill.here { display: none; background: var(--bar); color: #fff; font-family: var(--title); }
+.tools { position: absolute; right: 14px; top: 14px; display: none; gap: 8px; }
+.tool { position: relative; width: 46px; height: 46px; padding: 0; border: 2px solid var(--border); border-radius: 13px; background: var(--surface); color: var(--accent); display: grid; place-items: center; }
+.lab-new [data-do="pc"]:not(.pill)::after { content: ""; position: absolute; right: -5px; top: -5px; width: 14px; height: 14px; border-radius: 50%; background: #ffcf4a; border: 2px solid var(--surface); }
+.hints { position: absolute; left: 14px; bottom: 14px; display: flex; flex-wrap: wrap; gap: 8px; max-width: calc(100% - 28px); }
+.hints > * { background: var(--surface); color: var(--text); border: 0; border-radius: 12px; padding: 6px 12px; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+.hints .arrows { padding: 4px 12px 4px 4px; gap: 3px; } .hints .arrows span { margin-left: 5px; }
+.hints [data-dir] { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: var(--surface-2); color: var(--accent); font-size: 12px; touch-action: none; }
+#arrow { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; background: #ffcf4a; pointer-events: none; }
+#arrow::after { content: ""; position: absolute; inset: 9px 8px 9px 12px; background: #20264a; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+#stick { position: absolute; display: none; left: max(18px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom)); width: 132px; height: 132px; border-radius: 50%; background: rgb(255 255 255 / .5); border: 3px solid #fff; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#knob { position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; margin: -30px; border-radius: 50%; background: #5b3a78; }
+
+/* panel de la derecha: conversación y acciones */
+.side { background: var(--surface); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+#chat { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain; }
+.who { display: flex; gap: 14px; align-items: center; margin-bottom: auto; padding-bottom: 8px; }
+.who b { display: block; font: 600 22px/1.2 var(--title); color: var(--accent); } .who span { font-size: 15px; }
+.face { width: 88px; height: 88px; padding: 4px; border-radius: 14px; background: var(--accent-soft); flex: none; }
+.bubble { background: var(--surface-2); border-radius: 14px; padding: 10px 14px; margin: 0 16px 0 0; }
+.bubble.old { color: var(--text-2); }
+#dlgExtra { align-self: stretch; }
+#act { border: 0; background: var(--action); color: #fff; font-weight: 700; font-size: 18px; border-radius: 14px; min-height: 56px; padding: 8px 16px; display: flex; align-items: center; justify-content: center; gap: 8px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+#act:active { background: var(--action-dark); }
+#act.off { background: var(--surface-2); color: var(--text-2); }
+#act .ic { fill: currentColor; stroke: none; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.actions .btn { position: relative; justify-content: flex-start; padding: 10px; gap: 6px; font-size: 14px; white-space: nowrap; } .actions .btn .ic { color: var(--accent); } .actions kbd { margin-left: auto; }
+
+/* pantalla de título */
+#title { position: fixed; inset: 0; z-index: 5; overflow: auto; background: #5b3a78; display: grid; }
+#titleBg { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.card { position: relative; margin: auto; width: min(940px, 100%); padding: 24px max(20px, env(safe-area-inset-right)) 24px max(20px, env(safe-area-inset-left)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+.card > div { background: var(--surface); border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.card h1 { font-size: clamp(34px, 5vw, 50px); line-height: 1.02; margin: 0; color: var(--accent); text-wrap: balance; }
+.card p { margin: 0; }
+#play { font: 600 24px/1.2 var(--title); padding: 14px 24px; margin-top: auto; }
+.how { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; } .how li { display: flex; gap: 12px; align-items: center; min-height: 34px; }
+.how .cap { min-width: 104px; display: flex; gap: 4px; flex: none; }
+.how.touch { display: none; } .how .tool { width: 38px; height: 38px; border-radius: 10px; }
+.how .round { width: 38px; height: 38px; border-radius: 50%; background: var(--action); } .how .round.st { background: var(--surface-2); display: grid; place-items: center; } .how .st i { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); }
+.rotate { display: none; font-weight: 600; }
+
+/* mapa, ascensor y confirmación */
+dialog { width: min(680px, calc(100vw - 24px)); max-height: 88vh; max-height: 88dvh; border: 0; border-radius: 18px; background: var(--surface); color: var(--text); padding: 18px 20px; }
+dialog::backdrop { background: rgb(20 14 36 / .6); }
+#sheet.wide { width: fit-content; max-width: calc(100vw - 24px); }
+.plan { position: relative; } .plan canvas { display: block; image-rendering: pixelated; border-radius: 10px; width: auto; height: auto; max-width: 100%; max-height: calc(88dvh - 110px); }
+.plan span { position: absolute; transform: translate(-50%, -50%); background: rgb(255 255 255 / .93); color: #2a2140; border-radius: 7px; padding: 2px 8px; font-weight: 700; font-size: 13px; white-space: nowrap; }
+.plan .me { background: #5b3a78; color: #fff; z-index: 1; } .plan .go { background: #ffcf4a; color: #20264a; }
+.floors { display: grid; gap: 8px; margin: 0 0 14px; }
+.floor { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 10px; text-align: left; padding: 10px 16px; border: 2px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); text-decoration: none; }
+.floor > b { font: 600 26px/1 var(--title); } .floor strong { display: block; } .floor small { font-size: 14px; }
+.floor.off { background: var(--surface-2); color: var(--text-2); } .floor.on { background: var(--bar); border-color: var(--bar); color: #fff; }
+
+@media (pointer: coarse) { #keys, .hints { display: none; } #stick { display: block; } .how.touch { display: grid; } .how.keys { display: none; } }
+@media (pointer: coarse) and (orientation: portrait) { .rotate { display: block; } }
+/* pantallas pequeñas: el mapa lo ocupa todo y los controles van encima */
+@media (max-width: 899px), (max-height: 559px) {
+  .topbar { min-height: 0; padding-top: 6px; padding-bottom: 6px; gap: 8px; } .topbar .logo { font-size: 18px; } .topbar .place { display: none; } .topbar .logo { margin-right: auto; }
+  body[data-screen="world"] .topbar, .hints, .actions { display: none; }
+  body[data-screen="world"] main { padding: 0; }
+  #world { display: block; } .mapbox { height: 100%; border-radius: 0; } .mapbox:has(.viewport:focus-visible)::after { display: none; } .side { display: contents; }
+  .pills { left: max(12px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); gap: 6px; max-width: min(400px, calc(100% - 300px)); }
+  .pill { font-size: 14px; padding: 6px 12px; } .pill.here { display: flex; }
+  .tools { display: flex; right: max(12px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); }
+  #chat { position: absolute; left: max(166px, calc(env(safe-area-inset-left) + 150px)); right: max(150px, calc(env(safe-area-inset-right) + 134px)); bottom: max(14px, env(safe-area-inset-bottom)); max-width: 640px; margin: 0 auto; max-height: calc(100% - 80px);
+    background: var(--surface); border: 3px solid #5b3a78; border-radius: 16px; padding: 10px 14px; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 2px 14px; align-items: start; }
+  #chat.idle, .bubble.old, .who span { display: none; }
+  .who { display: contents; } .face { width: 64px; height: 64px; padding: 0; grid-row: 1 / 5; } .who b { font-size: 18px; }
+  .bubble { grid-column: 2; background: none; padding: 0; margin: 0; line-height: 1.4; }
+  #dlgExtra { grid-column: 2; justify-self: start; margin-top: 6px; min-height: 40px; }
+  #act { position: absolute; right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); width: 112px; height: 112px; border-radius: 50%; padding: 6px; font-size: 16px; line-height: 1.15; flex-direction: column; gap: 4px; }
+  #act.off { opacity: .8; }
+  .card { gap: 12px; padding-top: 12px; padding-bottom: 12px; } .card > div { padding: 16px 18px; gap: 10px; border-radius: 16px; }
+  .floors { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .how { gap: 4px; } #play { padding: 10px 20px; }
+}
+@media (max-width: 640px) {
+  .card { grid-template-columns: minmax(0, 1fr); }
+  .pills { max-width: calc(100% - 24px); } .tools { top: auto; bottom: 170px; flex-direction: column; }
+  .talking .tools { display: none; } #chat { left: 12px; right: 12px; bottom: 164px; }
+}
+@media (max-width: 899px), (max-height: 559px) { .floor { padding: 7px 14px; } }
+@media (max-height: 380px) and (min-width: 641px) {
+  .card h1 { font-size: 30px; } .card > div { padding: 12px 16px; gap: 6px; } .how { gap: 2px; font-size: 15px; line-height: 1.3; }
+  .how .tool, .how .round { width: 32px; height: 32px; } .card .row { gap: 6px; } .card .row .btn { padding: 5px 10px; font-size: 14px; } #play { font-size: 21px; padding: 8px 20px; }
+  .face { width: 48px; height: 48px; } #chat { grid-template-columns: 48px minmax(0, 1fr); gap: 2px 10px; font-size: 15px; }
+}
 
 /* battle */
 .stage { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; background: #2b3245; color: #fff; border-radius: 10px; padding: 16px 20px; }
@@ -129,49 +232,66 @@ th, td { text-align: left; padding: 5px 10px 5px 0; border-bottom: 1px solid var
 .out { border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 12px 16px; margin: 12px 0; }
 .out pre { background: none; color: var(--text); padding: 0; margin: 4px 0 0; white-space: pre-wrap; min-height: 1.5em; }
 .points { margin: 8px 0 16px; padding-left: 20px; } .points li { margin: 6px 0; }
-#notebook { width: min(680px, calc(100vw - 24px)); max-height: 86vh; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); padding: 18px 20px; }
-#notebook::backdrop { background: rgb(0 0 0 / .5); }
 .nb-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
 .nb-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
 .nb-tabs .btn { padding: 5px 11px; font-size: 14px; }
 .nb-tabs [aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-#nbBtn { padding: 4px 12px; border-radius: 999px; font-size: 13px; white-space: nowrap; }
 @media (max-width: 480px) {
-  .top { gap: 8px; } .top .seg button { padding: 4px 8px; }
   .msg { grid-template-columns: 20px 1fr auto; } .msg .txt { grid-area: 2 / 2 / 3 / -1; } .msg .tok { grid-area: 1 / 3; }
   .stage { padding: 14px 12px; } .fighter .sprite { width: 64px; height: 64px; }
 }
 @media (prefers-reduced-motion: reduce) { *, .sprite.mob, .hit { animation: none !important; transition: none !important; } }
 </style>
 </head>
-<body>
-<header><div class="top">
-  <a id="back" href="index.html" data-i18n="back"></a>
-  <button class="btn" id="nbBtn" aria-haspopup="dialog"></button>
+<body data-screen="world">
+<div id="app">
+<header class="topbar">
+  <b class="logo" data-i18n="title"></b><span class="place" data-place></span>
+  <button class="btn" id="nbBtn" data-do="notebook" aria-haspopup="dialog"></button>
+  <button class="btn only-world" id="reset" data-do="reset"><i data-ic="reset"></i><span data-i18n="reset"></span></button>
   <div class="seg" role="group" aria-label="Language">
     <button data-lang="en">EN</button><button data-lang="es">ES</button>
   </div>
-  <button id="themeBtn" aria-label="Toggle theme">◐</button>
-</div></header>
+  <button class="btn only-world" data-do="title" data-tip="menu"><i data-ic="menu"></i></button>
+</header>
 
 <main>
-  <h1 data-i18n="title"></h1>
-  <p class="goal" id="goal" aria-live="polite"></p>
-
   <div id="world">
-    <div class="viewport" id="viewport" tabindex="0" role="application">
-      <div class="plane" id="plane"><canvas id="map"></canvas><div id="npcs"></div>
-        <div class="actor" id="player"><div class="sprite"></div></div></div>
-    </div>
-    <div class="dialog" id="dialog" aria-live="polite"></div>
-    <div class="pad">
-      <div class="dpad">
-        <button data-dir="up">▲</button><button data-dir="left">◀</button>
-        <button data-dir="down">▼</button><button data-dir="right">▶</button>
+    <div class="mapbox">
+      <div class="viewport" id="viewport" tabindex="0" role="application">
+        <div class="plane" id="plane"><canvas id="map"></canvas><div id="npcs"></div>
+          <div class="actor" id="player"><div class="sprite"></div></div></div>
       </div>
-      <button class="act" id="act" data-i18n="talk"></button>
+      <div id="arrow" aria-hidden="true" hidden></div>
+      <div class="pills">
+        <div class="pill here" data-place></div>
+        <div class="pill" aria-live="polite"><i data-ic="flag"></i><span id="goal"></span></div>
+        <button class="pill" id="labPill" data-do="pc"><i data-ic="pc"></i><span data-i18n="labNew"></span></button>
+      </div>
+      <div class="tools">
+        <button class="tool" data-do="notebook" data-tip="notebook"><i data-ic="book"></i></button>
+        <button class="tool" data-do="map" data-tip="map"><i data-ic="map"></i></button>
+        <button class="tool" data-do="pc" data-tip="pc"><i data-ic="pc"></i></button>
+        <button class="tool" data-do="reset" data-tip="reset"><i data-ic="reset"></i></button>
+        <button class="tool" data-do="title" data-tip="menu"><i data-ic="menu"></i></button>
+      </div>
+      <div class="hints">
+        <div class="arrows"><button data-dir="left" tabindex="-1">◀</button><button data-dir="up" tabindex="-1">▲</button><button data-dir="down" tabindex="-1">▼</button><button data-dir="right" tabindex="-1">▶</button><span data-i18n="walk"></span></div>
+        <button data-do="act" tabindex="-1"><kbd>Enter</kbd><span data-i18n="talk"></span></button>
+        <button data-do="title" tabindex="-1"><kbd>Esc</kbd><span data-i18n="menu"></span></button>
+      </div>
+      <div id="stick" aria-hidden="true"><div id="knob"></div></div>
     </div>
-    <p><button class="btn" id="reset" data-i18n="reset"></button></p>
+    <aside class="side">
+      <div id="chat" aria-live="polite"></div>
+      <button id="act"></button>
+      <div class="actions">
+        <button class="btn" data-do="notebook"><i data-ic="book"></i><span id="nbCount"></span><kbd>N</kbd></button>
+        <button class="btn" data-do="map"><i data-ic="map"></i><span data-i18n="map"></span><kbd>M</kbd></button>
+        <button class="btn" data-do="pc"><i data-ic="pc"></i><span data-i18n="pc"></span><kbd>P</kbd></button>
+        <button class="btn" data-do="lift"><i data-ic="lift"></i><span data-i18n="lift"></span><kbd>E</kbd></button>
+      </div>
+    </aside>
   </div>
 
   <div id="lesson" hidden></div>
@@ -179,7 +299,44 @@ th, td { text-align: left; padding: 5px 10px 5px 0; border-bottom: 1px solid var
   <div id="lab" hidden></div>
   <p id="keys" class="muted" data-i18n="keys" hidden></p>
 </main>
+</div>
+
+<section id="title" aria-labelledby="titleName">
+  <canvas id="titleBg" aria-hidden="true"></canvas>
+  <div class="card">
+    <div>
+      <h1 id="titleName" data-i18n="title"></h1>
+      <p data-i18n="tagline"></p>
+      <p class="rotate" data-i18n="rotate"></p>
+      <button class="btn primary" id="play" data-do="play"></button>
+      <a class="btn" id="titleExercise" data-i18n="exercise"></a>
+      <button class="btn" id="titleReset" data-do="reset"><i data-ic="reset"></i><span data-i18n="reset"></span></button>
+    </div>
+    <div>
+      <h2 data-i18n="how"></h2>
+      <ul class="how keys">
+        <li><span class="cap"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></span><span data-i18n="howWalk"></span></li>
+        <li><span class="cap"><kbd>Enter</kbd></span><span data-i18n="howAct"></span></li>
+        <li><span class="cap"><kbd>N</kbd><kbd>M</kbd></span><span data-i18n="howBook"></span></li>
+        <li><span class="cap"><kbd>P</kbd></span><span data-i18n="howPc"></span></li>
+        <li><span class="cap"><kbd>E</kbd></span><span data-i18n="howLift"></span></li>
+      </ul>
+      <ul class="how touch">
+        <li><span class="round st"><i></i></span><span data-i18n="howStick"></span></li>
+        <li><span class="round"></span><span data-i18n="howRed"></span></li>
+        <li><span class="tool"><i data-ic="book"></i></span><span data-i18n="howBook"></span></li>
+        <li><span class="tool"><i data-ic="pc"></i></span><span data-i18n="howPc"></span></li>
+      </ul>
+      <div class="row" style="margin-top:auto">
+        <div class="seg" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="es">ES</button></div>
+        <button class="btn" id="themeBtn" data-i18n="theme"></button>
+        <a class="btn" id="back" href="index.html" data-i18n="back"></a>
+      </div>
+    </div>
+  </div>
+</section>
 <dialog id="notebook" aria-labelledby="nbTitle"></dialog>
+<dialog id="sheet" aria-labelledby="shTitle"></dialog>
 
 <script>
 "use strict";
@@ -189,23 +346,33 @@ th, td { text-align: left; padding: 5px 10px 5px 0; border-bottom: 1px solid var
 const I18N = {
   en: {
     title: "Context Window", back: "← Guide", talk: "Talk", reset: "Reset progress",
-    up: "Up", down: "Down", left: "Left", right: "Right", office: "Café map",
-    idle: "Move with the arrow keys or WASD. Stand next to someone, face them and press Enter to talk. A short tap turns you without walking. N opens the notebook and Esc the menu.",
-    idleTouch: "Move with the arrows. Stand next to someone, face them and tap Talk.",
+    up: "Up", down: "Down", left: "Left", right: "Right",
+    idle: "Stand next to someone, face them and press Enter. A short tap on an arrow turns you without walking.",
+    idleTouch: "Stand next to someone, face them and tap the red button.",
     next: "Next", close: "Close", fight: "Start the battle", later: "Not yet",
+    tagline: "Learn LangChain by exploring, talking and writing code.", play: "Play", how: "How to play", menu: "Menu", theme: "Light / dark", me: "You", cancel: "Cancel",
+    rotate: "Turn your phone sideways: it plays better in landscape.",
+    howWalk: "Walk and move between options", howAct: "Talk, use and choose", howBook: "Notebook and map", howPc: "Practise on the computer, from anywhere", howLift: "Lift: each floor is a chapter",
+    howStick: "Walk with the joystick", howRed: "The red button talks, uses and continues",
+    walk: "walk", map: "Map", pc: "Practise", practise: "Practise", lift: "Lift", look: "Read",
+    rooms: { hall: "Hall", classroom: "Classroom", office: "Your office", servers: "Servers", kitchen: "Kitchen", lounge: "Living room", archive: "Archive", park: "Park", cafe: "Café Cloud" },
+    goalHome: "Leave the house through the door below.", goalCity: "Cross the city to the school, the orange building on the right.",
+    ground: "G", floorRead: "Read how to set up your computer", floorSoon: "Under construction", floorWalk: "Walk to the school first", floorHere: (n, m) => `You are here: ${n} of ${m} lessons`, floorGo: (n, m) => `Go up: ${n} of ${m} lessons`,
+    liftLocked: "The next floor won't open until you've finished this one.", liftOpen: "Chapter 1 cleared! Floor 2 is still being built. Meanwhile, do the exercise and ask for a review.", goOut: "Go out to the city",
+    resetAsk: "Reset your progress?", resetText: "You'll start again at home with an empty notebook. The code you wrote on the computer is kept.",
     goals: {
-      vera: "<b>Goal:</b> talk to Vera, right above you.",
-      leo: "<b>Goal:</b> ask Leo about the model, on the left, between the desks.",
-      iris: "<b>Goal:</b> find out what an answer contains. Iris is in the café, down through the gap in the wall.",
-      bruno: "<b>Goal:</b> ask Bruno how Nimbo knows its role, at the bottom left of the café.",
-      nimbo: "<b>Goal:</b> talk to Nimbo, in the bottom-right corner of the café.",
-      amnesia: "<b>Goal:</b> you know enough: face Amnesia in the next room, on the right. Your notebook goes with you.",
-      sol: "<b>Goal:</b> see what's happening with the queue. Sol is in the same room, behind Amnesia.",
-      teo: "<b>Goal:</b> go up to the server room and practise with Teo, at the top left of it.",
-      e429: "<b>Goal:</b> face Error 429, in the middle of the server room.",
-      ana: "<b>Goal:</b> both bugs are down. Go back to the café and see how Ana is doing.",
+      vera: "Say hello to Vera, in the hall.",
+      leo: "Go to the classroom and ask Leo about the model.",
+      iris: "Go to the kitchen: Iris knows what an answer contains.",
+      bruno: "Back to the classroom: Bruno, at the board, writes Nimbo's role.",
+      nimbo: "Talk to Nimbo in the living room.",
+      amnesia: "You're ready: face Amnesia in the archive.",
+      sol: "The queue isn't moving. Ask Sol, in the living room.",
+      teo: "Practise with Teo in the server room.",
+      e429: "Face Error 429 in the server room.",
+      ana: "Both bugs are down! See how Ana is doing in the kitchen.",
     },
-    labNew: "There's a new practice on the PC, at the top right of the first room.", labLocked: n => `Talk to ${n} first`,
+    labNew: "New practice on the computer", labLocked: n => `Talk to ${n} first`,
     labSim: "simulator · no real model", labEditor: "Python editor", labKeys: "Ctrl+Enter runs it. Tab indents. Esc leaves the editor so you can choose buttons with the arrows; Esc again exits.",
     labRun: "Run", labHint: "Hint", labHintHide: "Hide hint", labReset: "Start over", labExit: "Leave the PC",
     labStep: (n, m) => `Step ${n} of ${m}`, labReady: "That looks right!", labReadyText: "Run it with Ctrl+Enter to check it.", labAgain: "You've already passed this practice. Change whatever you like and run it to see what happens.",
@@ -219,7 +386,7 @@ const I18N = {
     early: name => `I'll be with you in a moment. ${name} is waiting for you first.`,
     goalEnd: url => `<b>Chapter 1 cleared.</b> Now <a href="${url}">build the real chat in the exercise</a>.`,
     you: "You and Nimbo", patience: "User patience", windows: "Time windows left", flee: "Leave the battle",
-    retry: "Try again", cont: "Continue", back2: "Back to the café",
+    retry: "Try again", cont: "Continue", back2: "Back to the school",
     tokens: "tokens", sendList: "Send these messages", current: "always sent",
     amIntro: "Ana is chatting with Nimbo. <b>Before each call, tick the messages you want to send.</b> The model sees nothing else.",
     window: "Context window", over: "Too many tokens: this call will fail.",
@@ -248,24 +415,34 @@ const I18N = {
     chapter: "Read chapter 1", exercise: "Do the exercise",
   },
   es: {
-    title: "Ventana de contexto", back: "← Guía", talk: "Hablar", reset: "Borrar progreso",
-    up: "Arriba", down: "Abajo", left: "Izquierda", right: "Derecha", office: "Mapa de la cafetería",
-    idle: "Muévete con las flechas o WASD. Ponte junto a alguien, mira hacia allí y pulsa Enter para hablar. Un toque corto te gira sin andar. N abre el cuaderno y Esc, el menú.",
-    idleTouch: "Muévete con las flechas. Ponte junto a alguien, mira hacia allí y toca Hablar.",
+    title: "Ventana de contexto", back: "← Guía", talk: "Hablar", reset: "Reiniciar progreso",
+    up: "Arriba", down: "Abajo", left: "Izquierda", right: "Derecha",
+    idle: "Ponte junto a alguien, mira hacia allí y pulsa Enter. Un toque corto en una flecha te gira sin andar.",
+    idleTouch: "Ponte junto a alguien, mira hacia allí y toca el botón rojo.",
     next: "Siguiente", close: "Cerrar", fight: "Empezar el combate", later: "Todavía no",
+    tagline: "Aprende LangChain explorando, hablando y escribiendo código.", play: "Jugar", how: "Cómo se juega", menu: "Menú", theme: "Claro / oscuro", me: "Tú", cancel: "Cancelar",
+    rotate: "Gira el móvil: se juega mejor en horizontal.",
+    howWalk: "Caminar y moverte entre opciones", howAct: "Hablar, usar y elegir", howBook: "Cuaderno y mapa", howPc: "Practicar en el ordenador, desde cualquier sitio", howLift: "Ascensor: cada piso es un capítulo",
+    howStick: "Camina con la palanca", howRed: "El botón rojo habla, usa y continúa",
+    walk: "caminar", map: "Mapa", pc: "Practicar", practise: "Practicar", lift: "Ascensor", look: "Leer",
+    rooms: { hall: "Pasillo", classroom: "Aula", office: "Tu oficina", servers: "Servidores", kitchen: "Cocina", lounge: "Sala de estar", archive: "Archivo", park: "Parque", cafe: "Cafetería Nube" },
+    goalHome: "Sal de casa por la puerta de abajo.", goalCity: "Cruza la ciudad hasta la escuela, el edificio naranja de la derecha.",
+    ground: "PB", floorRead: "Lee cómo preparar tu equipo", floorSoon: "En obras", floorWalk: "Primero ve andando a la escuela", floorHere: (n, m) => `Estás aquí: ${n} de ${m} lecciones`, floorGo: (n, m) => `Subir: ${n} de ${m} lecciones`,
+    liftLocked: "El siguiente piso no se abre hasta que termines este.", liftOpen: "¡Capítulo 1 superado! El piso 2 aún está en obras. Mientras tanto, haz el ejercicio y pide una revisión.", goOut: "Salir a la ciudad",
+    resetAsk: "¿Reiniciar el progreso?", resetText: "Volverás a empezar en casa y con el cuaderno vacío. El código que escribiste en el ordenador se conserva.",
     goals: {
-      vera: "<b>Objetivo:</b> habla con Vera, justo encima de ti.",
-      leo: "<b>Objetivo:</b> pregunta a Leo por el modelo. Está a la izquierda, entre las mesas.",
-      iris: "<b>Objetivo:</b> averigua qué trae una respuesta. Iris está en la cafetería, bajando por el hueco de la pared.",
-      bruno: "<b>Objetivo:</b> pregunta a Bruno cómo sabe Nimbo cuál es su papel. Está abajo a la izquierda en la cafetería.",
-      nimbo: "<b>Objetivo:</b> habla con Nimbo, en la esquina inferior derecha de la cafetería.",
-      amnesia: "<b>Objetivo:</b> ya sabes lo necesario: enfréntate a Amnesia en la sala de la derecha. El cuaderno va contigo.",
-      sol: "<b>Objetivo:</b> mira qué pasa con la cola. Sol está en la misma sala, detrás de Amnesia.",
-      teo: "<b>Objetivo:</b> sube a la sala de servidores y practica con Teo, arriba a la izquierda.",
-      e429: "<b>Objetivo:</b> enfréntate a Error 429, en el centro de la sala de servidores.",
-      ana: "<b>Objetivo:</b> has vencido a los dos bugs. Vuelve a la cafetería a ver cómo está Ana.",
+      vera: "Saluda a Vera, en el pasillo.",
+      leo: "Ve al aula y pregunta a Leo por el modelo.",
+      iris: "Ve a la cocina: Iris sabe qué trae una respuesta.",
+      bruno: "Vuelve al aula: Bruno, junto a la pizarra, escribe el papel de Nimbo.",
+      nimbo: "Habla con Nimbo en la sala de estar.",
+      amnesia: "Ya sabes lo necesario: enfréntate a Amnesia en el archivo.",
+      sol: "La cola no avanza. Pregunta a Sol, en la sala de estar.",
+      teo: "Practica con Teo en la sala de servidores.",
+      e429: "Enfréntate a Error 429 en la sala de servidores.",
+      ana: "¡Has vencido a los dos bugs! Mira cómo está Ana en la cocina.",
     },
-    labNew: "Hay una práctica nueva en el PC, arriba a la derecha de la primera sala.", labLocked: n => `Habla antes con ${n}`,
+    labNew: "Práctica nueva en el ordenador", labLocked: n => `Habla antes con ${n}`,
     labSim: "simulador · sin modelo real", labEditor: "Editor de Python", labKeys: "Ctrl+Enter ejecuta. Tab sangra. Esc sale del editor para elegir botones con las flechas; otro Esc cierra el PC.",
     labRun: "Ejecutar", labHint: "Pista", labHintHide: "Ocultar pista", labReset: "Empezar de nuevo", labExit: "Salir del PC",
     labStep: (n, m) => `Paso ${n} de ${m}`, labReady: "¡Tiene buena pinta!", labReadyText: "Ejecútalo con Ctrl+Enter para comprobarlo.", labAgain: "Ya has superado esta práctica. Cambia lo que quieras y ejecútalo para ver qué pasa.",
@@ -279,7 +456,7 @@ const I18N = {
     early: name => `Enseguida estoy contigo. Antes te espera ${name}.`,
     goalEnd: url => `<b>Capítulo 1 superado.</b> Ahora <a href="${url}">construye el chat de verdad en el ejercicio</a>.`,
     you: "Nimbo y tú", patience: "Paciencia del usuario", windows: "Ventanas de tiempo", flee: "Salir del combate",
-    retry: "Intentar de nuevo", cont: "Continuar", back2: "Volver a la cafetería",
+    retry: "Intentar de nuevo", cont: "Continuar", back2: "Volver a la escuela",
     tokens: "tokens", sendList: "Enviar estos mensajes", current: "se envía siempre",
     amIntro: "Ana está hablando con Nimbo. <b>Antes de cada llamada, marca los mensajes que quieres enviar.</b> El modelo no ve nada más.",
     window: "Ventana de contexto", over: "Demasiados tokens: esta llamada fallará.",
@@ -310,62 +487,143 @@ const I18N = {
 };
 
 /* ------------------------------------------------------------------
-   Datos del mundo. Para añadir una zona: más filas en MAP, más NPCS y su orden en QUEST.
-   # pared · W ventana · D mesa · P planta · S servidor · C café · G puerta · T PC · R alfombra
+   Escenarios. Cada uno se pinta con `paint(g)`: `g.room` y `g.open` dejan suelo libre y
+   `g.put` coloca un mueble, que bloquea el paso. Lo que no es suelo no se puede pisar.
+   `rooms` son las zonas con nombre [x, y, ancho, alto] y `exits`, las casillas que llevan a otro
+   escenario. Un capítulo nuevo es un piso más: otro escenario, sus NPCS, su orden en QUEST y FLOORS.
 ------------------------------------------------------------------- */
-const MAP = [
-  "######WW####WW####",
-  "#P.....TT#.......#",
-  "#..DD..RR#..SSS..#",
-  "#........#.......#",
-  "#..DD............G",
-  "#........#.......#",
-  "#........#......P#",
-  "####.#########.###",
-  "#........#.......#",
-  "#.CC.....#..DD...#",
-  "#................#",
-  "#..DD....#..DD...#",
-  "#P.......#......P#",
-  "##################",
+const SCENES = {
+  home: { w: 18, h: 14, bg: "#262d4b", start: { x: 8, y: 8, dir: "down" }, pcMark: [8, 3], goal: [8.5, 12],
+    en: "Your home", es: "Tu casa", rooms: {},
+    exits: { "8,12": ["city", { x: 7, y: 11, dir: "down" }], "9,12": ["city", { x: 7, y: 11, dir: "down" }] },
+    paint(g) {
+      g.r("#262d4b", 0, 0, 18, 14); g.room(1, 1, 16, 12, g.wood, "#d5b58f");
+      g.put("window", 3, 1.4); g.put("window", 11, 1.4); g.put("rug", 6, 7, 6, 4, "#3f7f8f", "#5a9dac");
+      g.put("bed", 2, 5); g.put("shelf", 5, 3); g.put("shelf", 6, 3); g.put("pc", 8, 3); g.put("chair", 8, 4);
+      g.put("plant", 10, 3); g.put("counter", 13, 3); g.put("coffee", 14, 3); g.put("fridge", 15, 3);
+      g.put("table", 13, 7); g.put("table", 14, 7); g.put("chair", 13, 8); g.put("plant", 2, 11); g.put("plant", 15, 11);
+      g.open(8, 12, 2, 1); g.r("#c99a68", 8, 12, 2, 1); g.r("#ffcf4a", 8.15, 12.15, 1.7, .7);
+    } },
+  city: { w: 44, h: 26, bg: "#6fb563", start: { x: 7, y: 11, dir: "down" }, goal: [34, 11],
+    en: "City", es: "Ciudad", rooms: { park: [0, 19, 44, 7], cafe: [14, 11, 10, 3] }, signs: { "18,10": "cafe" },
+    exits: { "7,10": ["home", { x: 8, y: 11, dir: "up" }], ...Object.fromEntries([33, 34, 35].map(x => [`${x},11`, ["floor1", { x: 4, y: 13, dir: "right" }]])) },
+    paint(g) {
+      const { r, q, put } = g;
+      for (let y = 0; y < 26; y++) for (let x = 0; x < 44; x++) {
+        r((x + y) % 2 ? "#8ccf7e" : "#86c978", x, y, 1, 1);
+        if ((x * 7 + y * 13) % 11 === 0) q(x, y)("#6db562", 5, 8, 2, 3);
+        if ((x * 5 + y * 11) % 37 === 0) { q(x, y)("#fff", 8, 5, 3, 3); q(x, y)("#ffd76a", 9, 6, 1, 1); }
+      }
+      g.open(0, 0, 44, 26);
+      r("#d9d3c4", 0, 14, 44, 1); r("#d9d3c4", 0, 18, 44, 1); r("#565e74", 0, 15, 44, 3);
+      for (let x = 0; x < 44; x += 2) r("#f3e6a8", x + .4, 16.4, 1, .15);
+      for (let i = 0; i < 6; i++) r("#f4f4f4", 21, 15.1 + i * .5, 2, .28);
+      for (const [x, y, w, h] of [[7, 11, 1, 3], [33, 12, 3, 2], [18, 11, 1, 3], [21, 19, 2, 7], [12, 22, 20, 1]]) r("#e6d9b8", x, y, w, h);
+      // tu casa
+      g.close(2, 1, 10, 10); r("rgb(30 50 30 / .25)", 2.3, 10.7, 9.6, .3); r("#f0dfc0", 3, 6, 8, 5); r("#dcc7a0", 3, 10.6, 8, .4); r("#c8553d", 2.3, 2.5, 9.4, 3.8); r("#a94431", 2.3, 5.8, 9.4, .5);
+      for (let i = 0; i < 3; i++) r("#b84b36", 2.3, 3.3 + i * .9, 9.4, .12);
+      r("#8c5a41", 9, 1.6, 1.1, 1.6); put("window", 4, 7.3); put("window", 8.6, 7.3); put("door", 7, 10); g.open(7, 10, 1, 1);
+      // cafetería
+      g.close(14, 3, 10, 8); r("rgb(30 50 30 / .25)", 14.5, 10.7, 9.4, .3); r("#efe8de", 15, 5.5, 8, 5.5); r("#5b6ea8", 14.7, 3.5, 8.6, 2.2);
+      for (let i = 0; i < 8; i++) r(i % 2 ? "#fff" : "#5b9bd8", 15 + i, 6.6, 1, .9);
+      put("window", 15.6, 8.2); put("window", 20.4, 8.2); put("door", 18, 10, "#3a6fa6");
+      const s = q(18, 4); s("#fff", 4, 1, 24, 10); s("#7a4e2c", 11, 3, 8, 6); s("#7a4e2c", 19, 4, 3, 3);
+      // escuela: un piso por capítulo
+      g.close(26, 0, 17, 12); r("#e7b46a", 27, 1, 15, 11); r("#c98f45", 27, 11.5, 15, .5); r("#7a4a8c", 26.5, .2, 16, 1.1);
+      for (let f = 0; f < 3; f++) { r("#c98f45", 27, 4.2 + f * 3, 15, .2); for (let i = 0; i < 6; i++) if (f < 2 || i < 2 || i > 3) put("window", 27.4 + i * 2.45, 2.2 + f * 3); }
+      r("#8a5a33", 32.7, 8, 3.6, 4); r("#5c3515", 33, 8.4, 3, 3.6); r("#a8672f", 33.1, 8.6, 1.35, 3.4); r("#a8672f", 34.55, 8.6, 1.35, 3.4);
+      q(34, 10)("#ffd76a", 4, 4, 2, 2); q(34, 10)("#ffd76a", 10, 4, 2, 2); g.open(33, 11, 3, 1);
+      // parque
+      g.close(2, 20, 10, 6); r("#e6d9b8", 2.5, 20.2, 9, 5.2); r("#4f9fd0", 3, 20.7, 8, 4.2); r("#7cc1ea", 3.6, 21.2, 4, .5); r("#7cc1ea", 7, 23, 3, .4);
+      for (const [x, y] of [[0, 6], [12, 6], [24, 9], [0, 12], [24, 4], [14, 20], [17, 25], [25, 21], [28, 25], [33, 21], [38, 25], [41, 21], [36, 22]]) put("tree", x, y);
+      put("bench", 17, 20); put("bench", 29, 20);
+    } },
+  floor1: { w: 38, h: 28, bg: "#262d4b", start: { x: 4, y: 13, dir: "right" }, pcMark: [18.5, 3],
+    en: "School, floor 1", es: "Escuela, piso 1", exits: {},
+    rooms: { hall: [2, 12, 34, 3], classroom: [1, 1, 14, 11], office: [14, 1, 10, 11], servers: [23, 1, 14, 11], kitchen: [1, 15, 12, 12], lounge: [12, 15, 13, 12], archive: [24, 15, 13, 12] },
+    paint(g) {
+      const { r, room, put } = g, tile = (A, B) => (x, y, w, h) => g.floor(x, y, w, h, A, B);
+      const all = (kind, y, xs) => xs.forEach(x => put(kind, x, y));
+      r("#262d4b", 0, 0, 38, 28);
+      room(1, 1, 14, 11, g.wood, "#9db3d6"); room(14, 1, 10, 11, tile("#c6b8dc", "#cfc3e3"), "#a08fc4"); room(23, 1, 14, 11, tile("#a9b6cb", "#b2bfd3"), "#6f7fa6");
+      room(1, 15, 12, 12, tile("#f0e4d2", "#e3d3bb"), "#e2a48f"); room(12, 15, 13, 12, g.wood, "#93c0ae"); room(24, 15, 13, 12, tile("#a99fc0", "#b2a9c8"), "#7b6fa0");
+      r("#343c5c", 1, 11, 36, 1); g.floor(2, 12, 34, 3, "#d3dae5", "#dce2ec"); g.open(2, 12, 34, 3);
+      for (const [x, y, h, c] of [[7, 11, 1, "#c99a68"], [18, 11, 1, "#c6b8dc"], [29, 11, 1, "#a9b6cb"], [9, 15, 2, "#f0e4d2"], [18, 15, 2, "#c99a68"], [30, 15, 2, "#a99fc0"]]) { r(c, x, y, 2, h); g.open(x, y, 2, h); }
+      // aula
+      put("board", 5.5, 1.7); for (const y of [6, 9]) { all("desk", y, [3, 6, 9]); all("chair", y + 1, [3, 6, 9]); } put("shelf", 13, 3); put("plant", 2, 3);
+      // tu oficina
+      put("window", 18, 1.4); put("rug", 17, 5, 4, 3, "#7d5c9e", "#9a79bb"); all("pc", 3, [18, 19]); all("chair", 4, [18]); put("shelf", 15, 3); put("plant", 22, 3); put("plant", 15, 10);
+      // servidores
+      all("server", 3, [25, 26, 27, 32, 33, 34]); all("server", 8, [25, 26, 33, 34]);
+      // cocina
+      put("fridge", 2, 17); all("counter", 17, [3, 4, 6, 7]); put("coffee", 5, 17); for (const y of [21, 24]) { all("table", y, [3, 8]); all("chair", y, [4, 9]); } put("plant", 11, 25);
+      // sala de estar
+      put("tv", 15, 17); all("shelf", 17, [13]); put("rug", 14, 19, 5, 4, "#b55d43", "#cd7a61"); put("table", 16, 21); put("sofa", 15, 24); put("plant", 23, 17);
+      // archivo
+      all("shelf", 17, [25, 26, 28, 33, 34]); all("shelf", 21, [25, 35]); all("boxes", 25, [25, 26, 34, 35]);
+      // pasillo
+      put("lift", 2, 12); put("plant", 12, 14); put("plant", 25, 14); put("plant", 35, 12);
+    } },
+};
+/* Pisos del ascensor. Los que no tienen escenario están en obras. */
+const FLOORS = [
+  { n: 4, en: "Memory", es: "Memoria" }, { n: 3, en: "Structured output", es: "Salida estructurada" }, { n: 2, en: "Tools and agents", es: "Herramientas y agentes" },
+  { n: 1, scene: "floor1", en: "Models and messages", es: "Modelos y mensajes" }, { n: 0, en: "Setup", es: "Preparación" },
 ];
+/* Lo que cuentan las cosas y las llamadas, con el mismo formato que los personajes. */
+const STORY = {
+  call: { face: "vera", en: { name: "Vera", sub: "On the phone", lines: ["Good morning! It's Vera, from the school. We need you today: Nimbo, the assistant at Café Cloud, is broken.", "Leave the house through the door below and cross the city. The school is the orange building on the other side of the café."] },
+    es: { name: "Vera", sub: "Al teléfono", lines: ["¡Buenos días! Soy Vera, de la escuela. Hoy te necesitamos: Nimbo, el asistente de la cafetería Nube, está roto.", "Sal de casa por la puerta de abajo y cruza la ciudad. La escuela es el edificio naranja que hay pasada la cafetería."] } },
+  pc: { face: "nimbo", en: { name: "Computer", sub: "Practice PC", lines: ["You can write code here, but first you need something to practise: learn from Vera, Leo and Iris. Then open it from wherever you are."] },
+    es: { name: "Ordenador", sub: "PC de prácticas", lines: ["Aquí puedes escribir código, pero antes necesitas algo que practicar: aprende con Vera, Leo e Iris. Después podrás abrirlo desde cualquier sitio."] } },
+  cafe: { face: "nimbo", en: { name: "Café Cloud", sub: "Sign on the door", lines: ["Closed. We open in an hour, if Nimbo is working by then."] },
+    es: { name: "Cafetería Nube", sub: "Cartel de la puerta", lines: ["Cerrado. Abrimos en una hora, si Nimbo funciona para entonces."] } },
+  cafeOpen: { face: "nimbo", en: { name: "Café Cloud", sub: "Sign on the door", lines: ["Open! Today, Nimbo remembers your name and answers everyone in the queue."] },
+    es: { name: "Cafetería Nube", sub: "Cartel de la puerta", lines: ["¡Abierto! Hoy Nimbo recuerda tu nombre y responde a toda la cola."] } },
+};
 /* La historia avanza en este orden: primero se aprende con el equipo, después llega el jefe.
    Cada personaje tiene `now` (cuando le toca) y `after` (después); `early` es opcional. */
 const QUEST = ["vera", "leo", "iris", "bruno", "nimbo", "amnesia", "sol", "teo", "e429", "ana"];
 const NPCS = {
-  vera: { x: 6, y: 3, name: "Vera", pal: { H: "#8c3f2b", S: "#e8b48c", C: "#7a4fb5", P: "#2d3350" },
-    en: { now: ["I'm so glad you're here. Café Cloud opens in an hour and Nimbo, its assistant, is broken.",
+  hugo: { scene: "city", x: 13, y: 13, name: "Hugo", pal: { H: "#c9c3b8", S: "#e3b08a", C: "#4f7a5b", P: "#4a4438" },
+    en: { early: ["Heading for the school? Follow the pavement to the right, past the café. You can't miss it: it's orange."] },
+    es: { early: ["¿Vas a la escuela? Sigue la acera hacia la derecha, pasada la cafetería. No tiene pérdida: es naranja."] } },
+  pilar: { scene: "city", x: 29, y: 13, name: "Pilar", pal: { H: "#6b2f45", S: "#8f5a3c", C: "#3f7f8f", P: "#33384a" },
+    en: { early: ["Every floor of that school teaches one chapter. My daughter is waiting for them to finish the second one."] },
+    es: { early: ["Cada piso de esa escuela enseña un capítulo. Mi hija está esperando a que terminen el segundo."] } },
+  vera: { x: 9, y: 12, name: "Vera", pal: { H: "#8c3f2b", S: "#e8b48c", C: "#7a4fb5", P: "#2d3350" },
+    en: { now: ["Welcome to the school! Each floor teaches one chapter, and this is the first. You arrive just in time: Café Cloud opens in an hour and Nimbo, its assistant, is broken.",
                 "Yesterday Ana told it she's allergic to walnuts. Three messages later, Nimbo offered her the house cake. It has walnuts.",
                 "And when a lot of people come in at once, half of them get no answer. There are two bugs in there: Amnesia and Error 429.",
                 "Don't go after them yet. Talk to the team, try every piece yourself and write it all down in your notebook. Let's start with what Nimbo is made of."],
           after: ["You're doing great. If you get lost, open your notebook: everything you've learned is there."] },
-    es: { now: ["Menos mal que has llegado. La cafetería Nube abre en una hora y Nimbo, su asistente, está roto.",
+    es: { now: ["¡Te doy la bienvenida a la escuela! Cada piso enseña un capítulo, y este es el primero. Llegas justo a tiempo: la cafetería Nube abre en una hora y Nimbo, su asistente, está roto.",
                 "Ayer Ana le dijo que tiene alergia a las nueces. Tres mensajes después, Nimbo le ofreció la tarta de la casa. Lleva nueces.",
                 "Y cuando entra mucha gente a la vez, la mitad se queda sin respuesta. Ahí dentro hay dos bugs: Amnesia y Error 429.",
                 "No vayas a por ellos todavía. Habla con el equipo, prueba tú cada pieza y apúntalo todo en el cuaderno. Empecemos por ver de qué está hecho Nimbo."],
           after: ["Vas muy bien. Si te pierdes, abre el cuaderno: ahí está todo lo que has aprendido."] } },
-  leo: { x: 2, y: 4, name: "Leo", pal: { H: "#25222b", S: "#9a6242", C: "#d98324", P: "#3b3b46" },
+  leo: { x: 11, y: 7, name: "Leo", pal: { H: "#25222b", S: "#9a6242", C: "#d98324", P: "#3b3b46" },
     en: { now: ["So you're the one fixing Nimbo? First it needs a brain: right now it isn't connected to any model.",
                 "I have two here: one runs on this computer and the other is far away. Let's see how different the code is."],
           after: ["Nimbo has a brain again. Swap it whenever you like: the rest of the code won't notice."] },
     es: { now: ["¿Eres quien va a arreglar a Nimbo? Lo primero es el cerebro: ahora mismo no está conectado a ningún modelo.",
                 "Tengo dos: uno corre en este ordenador y el otro está muy lejos. A ver cuánto cambia el código."],
           after: ["Nimbo vuelve a tener cerebro. Cámbialo cuando quieras: el resto del código ni se entera."] } },
-  iris: { x: 6, y: 9, name: "Iris", pal: { H: "#d8b45a", S: "#f0c8a4", C: "#2f7f9f", P: "#3a3550" },
+  iris: { x: 5, y: 19, name: "Iris", pal: { H: "#d8b45a", S: "#f0c8a4", C: "#2f7f9f", P: "#3a3550" },
     en: { now: ["Leo has connected the model? Then we can finally ask it something.",
                 "People print the answer and move on. But it brings much more than text, and one of those things will help you against Amnesia."],
           after: ["Remember usage_metadata: that's how you see how much each call takes up."] },
     es: { now: ["¿Leo ya ha conectado el modelo? Entonces por fin podemos preguntarle algo.",
                 "La gente imprime la respuesta y listo. Pero trae mucho más que texto, y una de esas cosas te ayudará contra Amnesia."],
           after: ["Acuérdate de usage_metadata: así ves cuánto ocupa cada llamada."] } },
-  bruno: { x: 2, y: 11, name: "Bruno", pal: { H: "#5a5f6b", S: "#c98f66", C: "#b8434e", P: "#2f3b34" },
+  bruno: { x: 8, y: 4, name: "Bruno", pal: { H: "#5a5f6b", S: "#c98f66", C: "#b8434e", P: "#2f3b34" },
     en: { now: ["I write the scripts for Nimbo: who it is, what's on the menu, how it should talk.",
                 "I hand it over as a list of messages. Change the list and you change Nimbo. Try it."],
           after: ["The walnuts are in the SystemMessage. If Nimbo doesn't warn Ana, it isn't because of the menu: it's forgetting something about her."] },
     es: { now: ["Yo escribo el guion de Nimbo: quién es, qué hay en la carta y cómo debe hablar.",
                 "Se lo entrego como una lista de mensajes. Si cambias la lista, cambias a Nimbo. Pruébalo."],
           after: ["Lo de las nueces está en el SystemMessage. Si Nimbo no avisa a Ana, no es por la carta: es que olvida algo sobre ella."] } },
-  nimbo: { x: 7, y: 12, name: "Nimbo", mob: "nimbo",
+  nimbo: { x: 18, y: 22, name: "Nimbo", mob: "nimbo",
     en: { early: ["Hello! I'm Nimbo. Have we met?"],
           now: ["Hello! I'm Nimbo. Have we met?",
                 "You say we spoke a moment ago? I have no record of it. For me, every call is the first one.",
@@ -376,37 +634,37 @@ const NPCS = {
                 "¿Dices que hablamos hace un momento? No me consta. Para mí, cada llamada es la primera.",
                 "Mira qué me llega exactamente cada vez. Quizá descubras qué me está quitando Amnesia."],
           after: ["¡Hola! Soy Nimbo. ¿Nos conocemos? …Es broma. Esta vez me has enviado el historial."] } },
-  amnesia: { x: 12, y: 10, name: "Amnesia", mob: "ghost", boss: true,
+  amnesia: { x: 30, y: 21, name: "Amnesia", mob: "ghost", boss: true,
     en: { early: ["Who are you? Never mind, I've already forgotten. Come back when you know what a history is."],
-          now: ["Ana is at the counter, talking to Nimbo. I'll make sure it forgets every word.",
+          now: ["Ana is in the kitchen, talking to Nimbo. I'll make sure it forgets every word.",
                 "You'll have to remind it yourself, call after call… and not everything will fit."],
           after: ["You again? This time I do remember you. Want a rematch?"] },
     es: { early: ["¿Quién eres? Da igual, ya se me ha olvidado. Vuelve cuando sepas qué es un historial."],
-          now: ["Ana está en el mostrador, hablando con Nimbo. Yo me encargo de que olvide cada palabra.",
+          now: ["Ana está en la cocina, hablando con Nimbo. Yo me encargo de que olvide cada palabra.",
                 "Tendrás que recordárselo tú, llamada tras llamada… y no va a caber todo."],
           after: ["¿Otra vez tú? Esta vez sí me acuerdo. ¿Quieres la revancha?"] } },
-  sol: { x: 15, y: 10, name: "Sol", pal: { H: "#1f1b24", S: "#7d4e35", C: "#e0b13a", P: "#4a3a5e" },
+  sol: { x: 21, y: 20, name: "Sol", pal: { H: "#1f1b24", S: "#7d4e35", C: "#e0b13a", P: "#4a3a5e" },
     en: { now: ["You beat Amnesia! Ana is happy. But the people behind her are staring at a blank screen.",
                 "They think Nimbo has frozen, and they ask again. And again. That's what feeds Error 429."],
           after: ["Now they can see Nimbo typing, so nobody asks the same thing twice."] },
     es: { now: ["¡Has vencido a Amnesia! Ana está contenta. Pero la gente de detrás mira una pantalla en blanco.",
                 "Creen que Nimbo se ha colgado y vuelven a preguntar. Y otra vez. De eso se alimenta Error 429."],
           after: ["Ahora ven a Nimbo escribir, así que nadie pregunta lo mismo dos veces."] } },
-  teo: { x: 11, y: 2, name: "Teo", pal: { H: "#a4532a", S: "#eebd98", C: "#4b8a4f", P: "#33384a" },
+  teo: { x: 28, y: 9, name: "Teo", pal: { H: "#a4532a", S: "#eebd98", C: "#4b8a4f", P: "#33384a" },
     en: { now: ["Careful, Error 429 is right there. It guards the server and throws out anyone who pushes.",
                 "It isn't evil: the server is free and shared. The trick is knowing how many questions to send at once. Practise with me first."],
           after: ["Start low, go up, and come down if you see a 429. And keep an eye out for rush hour."] },
     es: { now: ["Cuidado, Error 429 está ahí mismo. Vigila el servidor y echa a quien empuja.",
                 "No tiene mala intención: el servidor es gratis y compartido. El truco es saber cuántas preguntas enviar a la vez. Practica antes conmigo."],
           after: ["Empieza bajo, sube, y baja si ves un 429. Y ojo con la hora punta."] } },
-  e429: { x: 13, y: 4, name: "Error 429", mob: "robot", boss: true,
+  e429: { x: 30, y: 5, name: "Error 429", mob: "robot", boss: true,
     en: { early: ["TOO MANY REQUESTS. You don't even know how many you're sending. Come back when you do."],
           now: ["TOO MANY REQUESTS. There are 18 customers waiting, and I only let a few through at a time.", "How many? You'll have to find out."],
           after: ["REQUESTS AT A REASONABLE PACE. A pleasure. Shall we go again?"] },
     es: { early: ["DEMASIADAS PETICIONES. Ni siquiera sabes cuántas envías. Vuelve cuando lo sepas."],
           now: ["DEMASIADAS PETICIONES. Hay 18 clientes esperando y solo dejo pasar unos pocos a la vez.", "¿Cuántos? Tendrás que averiguarlo."],
           after: ["PETICIONES A UN RITMO RAZONABLE. Un placer. ¿Repetimos?"] } },
-  ana: { x: 3, y: 10, name: "Ana", pal: { H: "#4a2b1a", S: "#d9a27c", C: "#e07a8b", P: "#3d4d73" },
+  ana: { x: 10, y: 23, name: "Ana", pal: { H: "#4a2b1a", S: "#d9a27c", C: "#e07a8b", P: "#3d4d73" },
     en: { early: ["I've told Nimbo I'm allergic to walnuts. It said “Noted!” and then offered me the walnut cake. Can you do something?"],
           mid: ["It remembered my name and my allergy! Now the queue just needs to move."],
           now: ["Look what Nimbo just told me: “Hi, Ana! Not the house cake, it has walnuts. How about the carrot one?”",
@@ -419,13 +677,6 @@ const NPCS = {
                 "Y ya no hay cola: todo el mundo tiene su respuesta. ¿Cómo lo has hecho?",
                 "Así que nunca fue magia: una lista de mensajes que envías cada vez y un ritmo razonable. Ahora puedes construirlo de verdad."],
           after: ["La tarta de zanahoria está buenísima. ¿Y tú, ya has construido tu propio chat?"] } },
-};
-const PC = { en: ["The practice PC. You can write code here, but first you need something to practise: learn from Vera, Leo and Iris, and come back."],
-  es: ["El PC de prácticas. Aquí puedes escribir código, pero antes necesitas algo que practicar: aprende con Vera, Leo e Iris y vuelve."] };
-const DOOR = {
-  locked: { en: ["The door to chapter 2 won't open until the café is working again."], es: ["La puerta del capítulo 2 no se abre hasta que la cafetería vuelva a funcionar."] },
-  open: { en: ["Chapter 1 cleared! The tools area behind this door is still being built. Meanwhile, do the exercise and ask for a review."],
-          es: ["¡Capítulo 1 superado! La zona de herramientas, tras esta puerta, aún está en obras. Mientras tanto, haz el ejercicio y pide una revisión."] },
 };
 
 /* Lecciones: una por apartado del capítulo 1. `code` es común a los dos idiomas salvo que la
@@ -690,99 +941,180 @@ function mobSheet({ pal, frames }) {
 const SHEETS = { player: personSheet({ H: "#3a2a1c", S: "#d9a074", C: "#2f8f6b", P: "#34466e" }) };
 for (const [id, n] of Object.entries(NPCS)) SHEETS[id] = n.mob ? mobSheet(MOBS[n.mob]) : personSheet(n.pal);
 
-function drawMap() {
-  const c = $("#map"); c.width = MAP[0].length * 16; c.height = MAP.length * 16;
-  const ctx = c.getContext("2d");
-  MAP.forEach((row, y) => [...row].forEach((k, x) => {
-    const r = (col, a, b, w, h) => { ctx.fillStyle = col; ctx.fillRect(x * 16 + a, y * 16 + b, w, h); };
-    r((x + y) % 2 ? "#b9c0c9" : "#c2c9d1", 0, 0, 16, 16);
-    if (k === "#" || k === "W" || k === "G") {
-      const face = MAP[y + 1] && !"#WG".includes(MAP[y + 1][x]);
-      r("#39435c", 0, 0, 16, 16);
-      if (face) { r("#66738f", 0, 5, 16, 11); r("#4c5874", 0, 14, 16, 2); }
-      if (k === "W") { r("#e8f3fa", 1, 6, 14, 7); r("#8fc4e3", 2, 7, 12, 5); r("#e8f3fa", 7, 7, 1, 5); }
-      if (k === "G") { r("#a8672f", 2, 0, 14, 16); r("#7c4a1f", 4, 2, 10, 12); r("#ffd76a", 5, 8, 2, 2); }
-    } else if (k === "D") {
-      r("#8a5a33", 0, 5, 16, 9); r("#a97243", 0, 3, 16, 7); r("#2b2f3a", 4, 0, 8, 6); r("#7fd0ff", 5, 1, 6, 4);
-    } else if (k === "T") {
-      r("#4a3560", 0, 5, 16, 10); r("#644a80", 0, 3, 16, 7); r("#1b1f28", 2, 0, 12, 8); r("#58e08a", 3, 1, 10, 5); r("#1b1f28", 5, 3, 5, 1); r("#d8dce2", 4, 8, 8, 1);
-    } else if (k === "R") {
-      r("#7d5c9e", 0, 0, 16, 16); r("#8f6db1", 0, 2, 16, 11);
-    } else if (k === "P") {
-      r("#a5553a", 5, 10, 6, 5); r("#2f7d43", 3, 3, 10, 7); r("#46a35d", 5, 1, 5, 6);
-    } else if (k === "S") {
-      r("#1f2430", 1, 0, 14, 15); for (let i = 0; i < 4; i++) { r("#39425a", 3, 2 + i * 3, 10, 2); r(i % 2 ? "#6fd67f" : "#ffb454", 11, 2 + i * 3, 1, 1); }
-    } else if (k === "C") {
-      r("#8a5a33", 0, 8, 16, 7); r("#d8dce2", 3, 1, 10, 9); r("#2b2f3a", 5, 4, 6, 6); r("#ffffff", 7, 7, 2, 3);
-    }
-  }));
+/* Muebles: `box` es lo que ocupan en casillas [dx, dy, ancho, alto] (sin box, se puede pasar por
+   encima) y `draw` recibe un pincel en píxeles relativo a su casilla. */
+const deskArt = p => { p("#8a5a33", 0, 5, 16, 9); p("#a97243", 0, 3, 16, 7); };
+const counterArt = p => { p("#e9e4da", 0, 1, 16, 6); p("#b9695a", 0, 7, 16, 8); p("#9c5548", 7, 7, 1, 8); };
+const BOOKS = ["#c0504d", "#4f81bd", "#e0b13a", "#58a55c", "#8064a2"];
+const THINGS = {
+  desk: { box: [0, 0, 1, 1], draw: deskArt },
+  pc: { box: [0, 0, 1, 1], spot: "pc", draw: p => { deskArt(p); p("#1b1f28", 2, -4, 12, 9); p("#58e08a", 3, -3, 10, 6); p("#1b1f28", 5, -1, 5, 1); p("#d8dce2", 4, 7, 8, 1); } },
+  chair: { draw: p => { p("#4c5a94", 4, 2, 8, 7); p("#3a4676", 4, 8, 8, 4); p("#2a3050", 5, 12, 2, 3); p("#2a3050", 9, 12, 2, 3); } },
+  plant: { box: [0, 0, 1, 1], draw: p => { p("#a5553a", 5, 10, 6, 5); p("#2f7d43", 3, 2, 10, 8); p("#46a35d", 5, 0, 5, 6); } },
+  shelf: { box: [0, -1, 1, 2], draw: p => { p("#7a4e2c", 0, -10, 16, 25); BOOKS.forEach((c, i) => { p(c, 1 + i * 3, -8, 2, 6); p(BOOKS[(i + 2) % 5], 1 + i * 3, 0, 2, 6); }); p("#5e3a1e", 0, -1, 16, 1); p("#5e3a1e", 0, 7, 16, 1); } },
+  server: { box: [0, -1, 1, 2], draw: p => { p("#1f2430", 1, -10, 14, 25); for (let i = 0; i < 7; i++) { p("#39425a", 3, -8 + i * 3, 10, 2); p(i % 2 ? "#6fd67f" : "#ffb454", 11, -8 + i * 3, 1, 1); } } },
+  counter: { box: [0, 0, 1, 1], draw: counterArt },
+  coffee: { box: [0, 0, 1, 1], draw: p => { counterArt(p); p("#d8dce2", 3, -8, 10, 11); p("#2b2f3a", 5, -5, 6, 7); p("#fff", 7, -1, 2, 3); } },
+  fridge: { box: [0, 0, 1, 1], draw: p => { p("#e6edf2", 1, -14, 14, 29); p("#b8c6d0", 1, -3, 14, 1); p("#8fa0ad", 12, -10, 1, 5); p("#8fa0ad", 12, 0, 1, 6); } },
+  table: { box: [0, 0, 1, 1], draw: p => { p("#d9a066", 1, 3, 14, 8); p("#a97243", 1, 10, 14, 3); p("#fff", 6, 5, 4, 3); } },
+  sofa: { box: [0, 0, 3, 1], draw: p => { p("#d9643f", 0, -2, 48, 10); p("#b64f30", 0, 6, 48, 8); p("#e8805d", 3, 3, 20, 6); p("#e8805d", 25, 3, 20, 6); } },
+  tv: { box: [0, 0, 2, 1], draw: p => { p("#7a4e2c", 0, 6, 32, 8); p("#14161f", 2, -8, 28, 15); p("#6db0f7", 4, -6, 24, 11); p("#cfe6ff", 6, -4, 8, 2); } },
+  board: { draw: p => { p("#a97243", 0, -1, 80, 20); p("#2e6b4f", 2, 1, 76, 16); p("#dff3e6", 6, 5, 26, 1); p("#dff3e6", 6, 9, 38, 1); p("#ffd76a", 52, 5, 18, 7); } },
+  window: { draw: p => { p("#eef6fb", 1, 0, 30, 15); p("#8fc4e3", 3, 2, 26, 11); p("#eef6fb", 15, 2, 2, 11); } },
+  bed: { box: [0, 0, 2, 3], draw: p => { p("#7a4e2c", 0, -4, 32, 50); p("#fff", 2, 0, 28, 12); p("#4f81bd", 2, 12, 28, 30); p("#6b9ad3", 2, 12, 28, 5); } },
+  rug: { draw: (p, w, h, a, b) => { p(a, 0, 0, w * 16, h * 16); p(b, 2, 2, w * 16 - 4, h * 16 - 4); } },
+  tree: { box: [0, -1, 2, 2], draw: p => { p("rgb(20 40 20 / .25)", 2, 12, 28, 4); p("#7a4e2c", 13, 4, 6, 11); p("#2f7d43", 2, -18, 28, 24); p("#2f7d43", 6, -24, 20, 34); p("#46a35d", 6, -20, 14, 12); p("#6cc27d", 9, -18, 6, 4); } },
+  door: { draw: (p, c = "#a8672f") => { p("#5c3515", 1, -8, 14, 24); p(c, 2, -7, 12, 23); p("#ffd76a", 11, 4, 2, 2); } },
+  lift: { box: [0, 0, 2, 1], spot: "lift", draw: p => { p("#cdd5e2", 0, -10, 32, 26); p("#8794ab", 2, -7, 13, 23); p("#8794ab", 17, -7, 13, 23); p("#ffcf4a", 12, -10, 8, 2); } },
+  boxes: { box: [0, -1, 1, 2], draw: p => { p("#c8955a", 1, 2, 14, 13); p("#a97743", 1, 7, 14, 1); p("#e7c899", 5, 9, 6, 3); p("#b98349", 3, -8, 11, 10); p("#96683a", 3, -4, 11, 1); } },
+  bench: { box: [0, 0, 2, 1], draw: p => { p("#a97243", 0, 4, 32, 4); p("#8a5a33", 0, 9, 32, 3); p("#4a3020", 3, 12, 3, 4); p("#4a3020", 26, 12, 3, 4); } },
+};
+/* Pinta un escenario la primera vez y guarda su dibujo, el suelo libre y las cosas que se pueden usar. */
+function buildScene(id) {
+  const s = SCENES[id];
+  if (s.canvas) return s;
+  const c = s.canvas = makeCanvas(s.w * 16, s.h * 16), ctx = c.getContext("2d");
+  const free = s.free = new Set(), spots = s.spots = { ...s.signs };
+  const each = (x, y, w, h, fn) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) fn(`${i},${j}`); };
+  const q = (x, y) => (col, a, b, w, h) => { ctx.fillStyle = col; ctx.fillRect(Math.round(x * 16) + a, Math.round(y * 16) + b, w, h); };
+  const r = (col, x, y, w, h) => { const X = Math.round(x * 16), Y = Math.round(y * 16); ctx.fillStyle = col; ctx.fillRect(X, Y, Math.round((x + w) * 16) - X, Math.round((y + h) * 16) - Y); };
+  const g = { q, r,
+    open: (x, y, w, h) => each(x, y, w, h, k => free.add(k)), close: (x, y, w, h) => each(x, y, w, h, k => free.delete(k)),
+    floor(x, y, w, h, A, B) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) r((i + j) % 2 ? A : B, x + i, y + j, 1, 1); },
+    wood(x, y, w, h) {
+      r("#c99a68", x, y, w, h);
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = q(x + i, y + j), k = (i + j) % 2; p("#b98857", 0, 7, 16, 1); p("#b98857", 0, 15, 16, 1); p("#b98857", k ? 4 : 11, 0, 1, 7); p("#b98857", k ? 12 : 3, 8, 1, 7); }
+    },
+    room(x, y, w, h, paintFloor, face) {  // muro alrededor, su cara arriba y suelo dentro
+      r("#343c5c", x, y, w, h); paintFloor(x + 1, y + 2, w - 2, h - 3); r(face, x + 1, y + .5, w - 2, 1.5);
+      r("#5d6890", x + 1, y + 1.85, w - 2, .15); r("rgb(20 24 44 / .16)", x + 1, y + 2, w - 2, .25); g.open(x + 1, y + 2, w - 2, h - 3);
+    },
+    put(kind, x, y, ...more) {
+      const { box, spot, draw } = THINGS[kind];
+      draw(q(x, y), ...more);
+      if (box) each(x + box[0], y + box[1], box[2], box[3], k => { free.delete(k); if (spot) spots[k] = spot; });
+    } };
+  s.paint(g);
+  return s;
 }
+const ICONS = {
+  book: '<path d="M6 3h12v18H6zM6 7H4M6 12H4M6 17H4M10 8h4M10 12h4"/>', map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>', pc: '<path d="M3 4h18v12H3zM8 20h8M12 16v4"/>',
+  reset: '<path d="M4 5v5h5M4.6 10a8 8 0 1 1-.6 4"/>', menu: '<path d="M4 6h16M4 12h16M4 18h16"/>', lift: '<path d="M4 3h16v18H4zM12 3v18M8 10v4M16 10v4"/>',
+  flag: '<path d="M5 21V4h13l-3 4 3 4H5"/>', lock: '<path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/>', play: '<path d="M7 4l13 8-13 8z"/>',
+};
+const ICON = name => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
 
 /* ------------------------------------------------------------------
-   Mundo: movimiento por casillas, cámara y diálogos
+   Mundo: movimiento por casillas, cámara, escenarios y diálogos
 ------------------------------------------------------------------- */
-const VIEW_W = 11, VIEW_H = 8, STEP_MS = 180, TURN_MS = 80;
+const STEP_MS = 180, TURN_MS = 80;
 const DELTA = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-const START = { x: 6, y: 5, dir: "up" };
-const player = { ...START };
-const calmMotion = matchMedia("(prefers-reduced-motion: reduce)");
-let tile = 32, menu = false, talk = null, lesson = null, battle = null, lab = null;
+let scene = "home";
+const player = { ...SCENES.home.start };
+const calmMotion = matchMedia("(prefers-reduced-motion: reduce)"), coarse = matchMedia("(pointer: coarse)");
+const compact = matchMedia("(max-width: 899px), (max-height: 559px)");
+let tile = 32, view = { w: 0, h: 0, top: 0, bottom: 0 }, title = true, talk = null, lesson = null, battle = null, lab = null;
 // Movimiento: teclas pulsadas, un toque en espera, el paso en curso y el tiempo de giro.
 let held = [], queued = null, walk = null, turnLeft = 0, foot = 0, raf = 0, last = 0;
 
-const npcAt = (x, y) => Object.keys(NPCS).find(id => NPCS[id].x === x && NPCS[id].y === y);
-const isFree = (x, y) => ".R".includes(MAP[y]?.[x] || "#") && !npcAt(x, y);
+const npcsHere = () => Object.entries(NPCS).filter(([, n]) => (n.scene || "floor1") === scene);
+const npcAt = (x, y) => npcsHere().find(([, n]) => n.x === x && n.y === y)?.[0];
+const isFree = (x, y) => SCENES[scene].free.has(`${x},${y}`) && !npcAt(x, y);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const busy = () => menu || talk || lesson || battle || lab || $("#notebook").open;
+const openDialog = () => $("dialog[open]");
+const busy = () => title || talk || lesson || battle || lab || openDialog();
 const stopInput = () => { held = []; queued = null; turnLeft = 0; };
+const focusMap = () => $("#viewport").focus({ preventScroll: true });
+const inRoom = (s, x, y) => Object.keys(s.rooms).find(k => { const [a, b, w, h] = s.rooms[k]; return x >= a && x < a + w && y >= b && y < b + h; });
 
-/* Cada píxel del dibujo ocupa un número entero de píxeles de pantalla: así no tiembla al moverse. */
+/* El sitio se guarda para continuar donde lo dejaste. */
+const savePlace = () => store.set("game-place", JSON.stringify({ scene, ...player }));
+function setScene(id, at) {
+  const s = buildScene(id);
+  scene = id; walk = null; Object.assign(player, at || s.start); stopInput();
+  const c = $("#map"); c.width = s.canvas.width; c.height = s.canvas.height; c.getContext("2d").drawImage(s.canvas, 0, 0);
+  $("#viewport").style.background = s.bg;
+  $("#plane").classList.remove("enter"); void $("#plane").offsetWidth; $("#plane").classList.add("enter");
+  if (id === "floor1" && !progress.arrived) { progress.arrived = true; save(); }  // la ciudad solo se cruza la primera vez
+  savePlace(); renderNpcs(); renderGoal(); renderDialog();
+}
+/* Dónde está lo siguiente que hay que hacer, en el escenario actual. */
+const goalAt = () => SCENES[scene].goal || (currentId() && [NPCS[currentId()].x, NPCS[currentId()].y]);
+
+/* La cámara cuenta en píxeles de pantalla enteros: así el dibujo no tiembla al moverse. */
 const dpr = () => window.devicePixelRatio || 1;
-const snap = v => Math.round(v * tile * dpr()) / dpr();
-const moveTo = (el, x, y) => { el.style.transform = `translate(${snap(x)}px, ${snap(y)}px)`; };
+const unit = () => Math.round(tile * dpr());  // píxeles de pantalla por casilla, siempre múltiplo de 16
+const moveTo = (el, x, y) => { el.style.transform = `translate(${x / dpr()}px, ${y / dpr()}px)`; };
 
 function layout() {
-  const room = clamp(($("main").clientWidth - 32) / VIEW_W, 24, 56);
-  tile = Math.max(1, Math.floor(room * dpr() / 16)) * 16 / dpr();
-  const vp = $("#viewport");
+  const vp = $("#viewport"), w = vp.clientWidth, h = vp.clientHeight, d = dpr(), s = SCENES[scene];
+  if (!w || !s.canvas) return;
+  tile = Math.max(1, Math.round(clamp(Math.min(w, h) / 10.5, 32, 52) * d / 16)) * 16 / d;
+  view = { w: Math.round(w * d), h: Math.round(h * d), top: Math.round(64 * d), bottom: Math.round((compact.matches ? 150 : 64) * d) };
   vp.style.setProperty("--t", tile + "px");
-  vp.style.width = tile * VIEW_W + "px"; vp.style.height = tile * VIEW_H + "px";
-  $("#map").style.width = tile * MAP[0].length + "px"; $("#map").style.height = tile * MAP.length + "px";
-  $$("#npcs .actor").forEach(el => moveTo(el, +el.dataset.x, +el.dataset.y));
+  $("#map").style.width = tile * s.w + "px"; $("#map").style.height = tile * s.h + "px";
+  $$("#npcs .actor").forEach(el => moveTo(el, +el.dataset.x * unit(), +el.dataset.y * unit()));
   draw();
 }
-/* Personaje, piernas y cámara salen de la misma posición y se dibujan en el mismo fotograma. */
+/* Personaje, piernas y cámara salen de la misma posición y se dibujan en el mismo fotograma.
+   La cámara deja margen arriba y abajo, y centra al personaje entre los dos, para que los
+   controles y la conversación no lo tapen. */
+const camera = (pos, size, map, a, b) => map + a + b <= size ? -(a + Math.round((size - a - b - map) / 2)) : clamp(pos + Math.round((unit() - size - a + b) / 2), -a, map - size + b);
 function draw() {
-  const p = walk && !calmMotion.matches ? walk.ms / STEP_MS : 1;
-  const x = walk ? walk.x + (player.x - walk.x) * p : player.x, y = walk ? walk.y + (player.y - walk.y) * p : player.y;
-  moveTo($("#player"), x, y);
-  moveTo($("#plane"), -clamp(x - (VIEW_W - 1) / 2, 0, MAP[0].length - VIEW_W), -clamp(y - VIEW_H / 2, 0, MAP.length - VIEW_H));
+  const T = unit(), s = SCENES[scene], p = walk && !calmMotion.matches ? walk.ms / STEP_MS : 1;
+  const x = Math.round((walk ? walk.x + (player.x - walk.x) * p : player.x) * T), y = Math.round((walk ? walk.y + (player.y - walk.y) * p : player.y) * T);
+  const cx = camera(x, view.w, s.w * T, 0, 0), cy = camera(y, view.h, s.h * T, view.top, view.bottom);
+  moveTo($("#player"), x, y); moveTo($("#plane"), -cx, -cy);
   const legs = p < .6 ? (foot ? 1 : 3) : 0;  // un pie por casilla
   $("#player .sprite").style.backgroundPosition = `${legs * 100 / 3}% ${DIR_ROW[player.dir] * 100 / 3}%`;
+  drawArrow(goalAt(), cx, cy, T);
+}
+/* Si el objetivo no se ve, una flecha en el borde señala hacia él. */
+function drawArrow(goal, cx, cy, T) {
+  const el = $("#arrow"), d = dpr(), m = 30 * d;
+  if (!goal || talk) { el.hidden = true; return; }
+  const gx = (goal[0] + .5) * T - cx, gy = (goal[1] + .5) * T - cy;
+  el.hidden = gx > 0 && gx < view.w && gy > 0 && gy < view.h;
+  if (el.hidden) return;
+  const x = clamp(gx, m, view.w - (view.w < 640 * d ? 80 * d : m)), y = clamp(gy, view.top + m, view.h - view.bottom - m);
+  el.style.transform = `translate(${x / d}px, ${y / d}px) rotate(${Math.atan2(gy - y, gx - x)}rad)`;
 }
 function renderNpcs() {
-  $("#npcs").innerHTML = Object.entries(NPCS).map(([id, n]) => {
+  const spot = ([x, y], text) => `<div class="actor spot" data-x="${x}" data-y="${y}"><span class="mark">${text}</span></div>`, s = SCENES[scene];
+  $("#npcs").innerHTML = npcsHere().map(([id, n]) => {
     const mark = id === currentId() ? "!" : progress[id] && n.boss ? "✓" : "";
-    return `<div class="actor" data-id="${id}" data-x="${n.x}" data-y="${n.y}"><div class="sprite${n.mob ? " mob" : ""}"></div>${mark ? `<span class="mark">${mark}</span>` : ""}</div>`;
-  }).join("") + (labPending() ? `<div class="actor spot" data-x="7.5" data-y="1"><span class="mark">!</span></div>` : "");
+    return `<div class="actor" data-id="${id}" data-x="${n.x}" data-y="${n.y}"><div class="sprite${n.mob ? " mob" : ""}"></div>${mark ? `<span class="mark${mark === "!" ? "" : " done"}">${mark}</span>` : ""}</div>`;
+  }).join("") + (labPending() && s.pcMark ? spot(s.pcMark, "!") : "") + (s.goal ? spot(s.goal, "!") : "");
   $$("#npcs [data-id]").forEach(el => { $(".sprite", el).style.backgroundImage = SHEETS[el.dataset.id]; });
   layout();
 }
+function goalHTML() {
+  if (scene === "home") return t("goalHome");
+  if (scene === "city") return t("goalCity");
+  return currentId() ? t("goals")[currentId()] : t("goalEnd")(CHAPTER + "exercise/TASK.md");
+}
 function renderGoal() {
-  const id = currentId();
-  $("#goal").innerHTML = id ? t("goals")[id] : t("goalEnd")(CHAPTER + "exercise/TASK.md");
-  if (labPending()) $("#goal").innerHTML += `<br><span class="muted">${t("labNew")}</span>`;
-  $("#nbBtn").textContent = `${t("notebook")} ${PAGES.filter(p => progress[p]).length}/${PAGES.length}`;
+  const count = `${t("notebook")} ${PAGES.filter(p => progress[p]).length}/${PAGES.length}`;
+  $("#goal").innerHTML = goalHTML();
+  $("#labPill").hidden = !labPending();
+  document.body.classList.toggle("lab-new", !!labPending());
+  $("#nbBtn").textContent = $("#nbCount").textContent = count;
 }
 function frame(now) {
   raf = 0;
   const dt = clamp(now - last, 0, 50); last = now;
   let carry = 0;  // lo que sobra de un paso pasa al siguiente: velocidad constante
-  if (walk && (walk.ms += dt) >= STEP_MS) { carry = walk.ms - STEP_MS; walk = null; }
+  if (walk && (walk.ms += dt) >= STEP_MS) {
+    carry = walk.ms - STEP_MS; walk = null;
+    const exit = SCENES[scene].exits[`${player.x},${player.y}`];
+    if (exit) return setScene(...exit);
+  }
   turnLeft -= dt;
   if (!walk) nextStep(carry);
   draw();
   if (walk || turnLeft > 0 || (held.length && !busy())) raf = requestAnimationFrame(frame);
+  else savePlace();
+  renderAct();
 }
 function nextStep(carry) {
   if (busy()) return stopInput();
@@ -805,25 +1137,30 @@ function press(dir) {
 }
 function release(dir) { held = held.filter(d => d !== dir); }
 
+/* Lo que tienes delante: un personaje o algo que se puede usar. */
+function facing() {
+  const x = player.x + DELTA[player.dir][0], y = player.y + DELTA[player.dir][1];
+  const id = npcAt(x, y);
+  return id ? { id } : { spot: SCENES[scene].spots[`${x},${y}`] };
+}
 function interact() {
   if (talk) return advance();
   if (busy()) return;
-  const [dx, dy] = DELTA[player.dir], x = player.x + dx, y = player.y + dy;
-  const id = npcAt(x, y);
+  const { id, spot } = facing();
   if (id) {
     talk = { id, i: 0, state: progress[id] ? "after" : id === currentId() ? "now" : "early" };
     if (!NPCS[id].mob) { // el personaje se gira hacia ti
       const row = DIR_ROW[{ up: "down", down: "up", left: "right", right: "left" }[player.dir]];
       $(`#npcs [data-id="${id}"] .sprite`).style.backgroundPositionY = `${row * 100 / 3}%`;
     }
-  } else if (MAP[y]?.[x] === "T") return openLab();
-  else if (MAP[y]?.[x] === "G") talk = { id: "door", i: 0, open: progress.ana };
+  } else if (spot === "pc") return openLab();
+  else if (spot === "lift") return openSheet("lift");
+  else if (spot) talk = { id: spot === "cafe" && progress.ana ? "cafeOpen" : spot, i: 0 };
   else return;
   stopInput(); renderDialog(true);
 }
 function talkLines() {
-  if (talk.id === "door") return DOOR[talk.open ? "open" : "locked"][lang];
-  if (talk.id === "pc") return PC[lang];
+  if (STORY[talk.id]) return STORY[talk.id][lang].lines;
   const lines = NPCS[talk.id][lang];
   if (talk.id === "ana" && talk.state === "early" && progress.amnesia) return lines.mid;
   return lines[talk.state] || [t("early")(NPCS[currentId()].name)];
@@ -838,26 +1175,132 @@ function advance() {
   }
   closeTalk();
 }
-function closeTalk() { talk = null; renderNpcs(); renderGoal(); renderDialog(); $("#viewport").focus({ preventScroll: true }); }
+function closeTalk() { talk = null; renderNpcs(); renderGoal(); renderDialog(); focusMap(); }
+function whoHTML(id, name, sub) {
+  return `<div class="who"><div class="face"><div class="sprite${NPCS[id].mob ? " mob" : ""}" style='background-image:${SHEETS[id]}'></div></div><div><b>${name}</b><span>${sub}</span></div></div>`;
+}
+/* La conversación, a la derecha del mapa o, en el móvil, encima. El botón rojo es siempre la acción principal. */
 function renderDialog(focus) {
-  const box = $("#dialog");
-  if (!talk) { box.innerHTML = `<p class="muted">${t(matchMedia("(pointer: coarse)").matches ? "idleTouch" : "idle")}</p>`; return; }
-  const { id, state } = talk, lines = talkLines(), end = talk.i === lines.length - 1, boss = NPCS[id]?.boss, now = state === "now";
-  const main = !end ? "next" : now && LESSONS[id] ? "learn" : now && boss ? "fight" : "close";
-  const extra = !end ? "" : now && boss ? "later" : state === "after" && boss ? "rematch" : state === "after" && LESSONS[id] ? "review" : "";
-  box.innerHTML = `${NPCS[id] ? `<b>${NPCS[id].name}</b>` : ""}<p>${lines[talk.i]}</p>
-    <div class="row"><button class="btn primary" id="dlgNext">${t(main)}</button>
-    ${extra ? `<button class="btn" id="dlgExtra">${t(extra)}</button>` : ""}</div>`;
-  $("#dlgNext").onclick = advance;
+  const box = $("#chat"), next = currentId();
+  box.classList.toggle("idle", !talk); document.body.classList.toggle("talking", !!talk);
+  if (!talk) {
+    const id = scene !== "floor1" || !next ? "vera" : next, n = NPCS[id];
+    box.innerHTML = whoHTML(id, n.name, t("rooms")[inRoom(SCENES.floor1, n.x, n.y)]) + `<div class="bubble">${goalHTML()}</div><p class="muted" style="margin:0">${t(coarse.matches ? "idleTouch" : "idle")}</p>`;
+    return renderAct();
+  }
+  const { id, state } = talk, lines = talkLines(), end = talk.i === lines.length - 1, boss = NPCS[id]?.boss;
+  const extra = !end ? "" : state === "now" && boss ? "later" : state === "after" && boss ? "rematch" : state === "after" && LESSONS[id] ? "review" : "";
+  const s = STORY[id], n = NPCS[id];
+  box.innerHTML = (s ? whoHTML(s.face, s[lang].name, s[lang].sub) : whoHTML(id, n.name, placeName(n.x, n.y)))
+    + lines.slice(0, talk.i + 1).map((l, i) => `<div class="bubble${i < talk.i ? " old" : ""}">${l}</div>`).join("")
+    + (extra ? `<button class="btn" id="dlgExtra">${t(extra)}</button>` : "");
   if (extra) $("#dlgExtra").onclick = extra === "later" ? closeTalk : () => extra === "review" ? startLesson(id) : startBattle(id);
-  if (focus) $("#dlgNext").focus({ preventScroll: true });
+  box.scrollTop = box.scrollHeight;
+  $("#arrow").hidden = true;
+  renderAct();
+  if (focus) $("#act").focus({ preventScroll: true });
+}
+const placeName = (x, y) => { const room = inRoom(SCENES[scene], x, y); return room ? t("rooms")[room] : SCENES[scene][lang]; };
+/* Botón rojo y nombre del lugar. Se llama en cada fotograma: solo toca la página si algo cambia. */
+let actKey = "";
+function renderAct() {
+  let label = "talk", on = true;
+  if (talk) {
+    const end = talk.i === talkLines().length - 1, now = talk.state === "now";
+    label = !end ? "next" : now && LESSONS[talk.id] ? "learn" : now && NPCS[talk.id].boss ? "fight" : "close";
+  } else {
+    const { id, spot } = facing();
+    if (spot) label = spot === "pc" ? "practise" : spot === "lift" ? "lift" : "look"; else on = !!id;
+  }
+  const room = inRoom(SCENES[scene], player.x, player.y), key = [lang, scene, room, label, on].join();
+  if (key === actKey) return;
+  actKey = key;
+  $("#act").innerHTML = `${ICON("play")}<span>${t(label)}</span>`;
+  $("#act").classList.toggle("off", !on);
+  $$("[data-place]").forEach(el => { el.textContent = SCENES[scene][lang] + (room ? ` · ${t("rooms")[room]}` : ""); });
+}
+
+/* Mapa, ascensor y confirmación comparten una ventana. */
+let sheet = "map";
+function openSheet(kind) {
+  sheet = kind; stopInput(); renderSheet();
+  if (!openDialog()) $("#sheet").showModal();
+  $("#sheet .primary").focus({ preventScroll: true });
+}
+const SHEETS_HTML = {
+  map() {
+    const s = SCENES[scene], pct = (x, y) => `left:${x / s.w * 100}%;top:${y / s.h * 100}%`, goal = goalAt();
+    const tags = Object.entries(s.rooms).map(([k, [x, y, w, h]]) => `<span style="${pct(x + w / 2, h > 5 ? y + 1.2 : y + h / 2)}">${t("rooms")[k]}</span>`).join("");
+    return `<div class="nb-head"><h2 id="shTitle">${s[lang]}</h2><button class="btn primary" id="shClose">${t("close")}</button></div>
+      <div class="plan"><canvas width="${s.w * 16}" height="${s.h * 16}"></canvas>${tags}${goal ? `<span class="go" style="${pct(goal[0] + .5, goal[1] - .4)}">!</span>` : ""}<span class="me" style="${pct(player.x + .5, player.y + .5)}">${t("me")}</span></div>`;
+  },
+  lift() {
+    const known = PAGES.filter(p => progress[p]).length;
+    return `<div class="nb-head"><h2 id="shTitle">${t("lift")}</h2><button class="btn" id="shClose">${t("close")}</button></div>
+      <div class="floors">${FLOORS.map(f => {
+        const body = `<b>${f.n || t("ground")}</b><span><strong>${f[lang]}</strong><small>`;
+        if (f.n === 0) return `<a class="floor" href="${REPO_BASE}chapters/00-setup/README.md">${body}${t("floorRead")}</small></span></a>`;
+        if (!f.scene) return `<div class="floor off">${body}${t("floorSoon")}</small></span>${ICON("lock")}</div>`;
+        return progress.arrived ? `<button class="floor on primary" data-floor="${f.scene}">${body}${t(scene === f.scene ? "floorHere" : "floorGo")(known, PAGES.length)}</small></span>${ICON("flag")}</button>`
+          : `<div class="floor off">${body}${t("floorWalk")}</small></span>${ICON("lock")}</div>`;
+      }).join("")}</div><p>${t(progress.ana ? "liftOpen" : "liftLocked")}</p>
+      ${scene === "floor1" ? `<button class="btn" id="goOut">${t("goOut")}</button>` : ""}`;
+  },
+  reset: () => `<h2 id="shTitle">${t("resetAsk")}</h2><p>${t("resetText")}</p>
+    <div class="row"><button class="btn primary" id="shClose">${t("cancel")}</button><button class="btn" id="resetYes">${t("reset")}</button></div>`,
+};
+function renderSheet() {
+  const el = $("#sheet"), on = (s, fn) => { const n = $(s, el); if (n) n.onclick = fn; };
+  el.classList.toggle("wide", sheet === "map");
+  el.innerHTML = SHEETS_HTML[sheet]();
+  if (!$(".primary", el)) $("#shClose").classList.add("primary");
+  if (sheet === "map") $("canvas", el).getContext("2d").drawImage(SCENES[scene].canvas, 0, 0);
+  on("#shClose", () => el.close());
+  on("[data-floor]", () => { const to = $("[data-floor]", el).dataset.floor; el.close(); if (to !== scene) setScene(to); });
+  on("#goOut", () => { el.close(); setScene("city", { x: 34, y: 12, dir: "down" }); });
+  on("#resetYes", () => { newGame(); el.close(); if (!title) startCall(); });
+}
+
+/* Título: es la portada y también la pausa. */
+const started = () => Object.keys(progress).length > 0 || !!store.get("game-started");
+function openTitle() {
+  title = true; talk = null; stopInput(); renderDialog(); renderTitle();
+  $("#title").hidden = false; $("#app").inert = true; $("#play").focus({ preventScroll: true });
+}
+function renderTitle() {
+  $("#play").textContent = t(started() ? "cont" : "play");
+  $("#titleReset").hidden = !started();
+  $("#titleExercise").hidden = !!currentId(); $("#titleExercise").href = CHAPTER + "exercise/TASK.md";
+}
+function play() {
+  const fresh = !started();
+  title = false; $("#title").hidden = true; $("#app").inert = false;
+  store.set("game-started", "1");
+  if (coarse.matches) document.documentElement.requestFullscreen?.().then(orient, () => {});
+  layout(); focusMap();
+  if (fresh) startCall();
+}
+/* En el móvil se juega en horizontal; para escribir código se puede girar. */
+function orient() {
+  if (!document.fullscreenElement) return;
+  try { lab ? screen.orientation.unlock() : screen.orientation.lock("landscape").catch(() => {}); } catch {}
+}
+function startCall() { talk = { id: "call", i: 0 }; renderDialog(true); }
+function newGame() {
+  Object.keys(progress).forEach(id => delete progress[id]); save();
+  store.set("game-started", ""); nbPage = null; talk = null;
+  setScene("home"); renderTitle();
+  if (!title) store.set("game-started", "1");
 }
 
 /* ------------------------------------------------------------------
    Lecciones: probar cada opción, ver qué pasa y apuntarlo en el cuaderno
 ------------------------------------------------------------------- */
 let outTimer = 0;
-function showScreen(name) { ["world", "lesson", "battle", "lab"].forEach(s => { $("#" + s).hidden = s !== name; }); $("#keys").hidden = name === "world" || name === "lab"; }
+function showScreen(name) {
+  ["world", "lesson", "battle", "lab"].forEach(s => { $("#" + s).hidden = s !== name; });
+  document.body.dataset.screen = name; $("#keys").hidden = name === "world" || name === "lab"; orient();
+}
 const tryCode = (id, i) => LESSONS[id][lang].tries[i].code || LESSONS[id].codes?.[i];
 const pointsHTML = id => `<ul class="points">${LESSONS[id][lang].points.map(p => `<li>${p}</li>`).join("")}</ul>`;
 
@@ -1512,7 +1955,7 @@ function openLab() {
   stopInput(); talk = null;
   const l = labPending() || [...LABS].reverse().find(labOpen);
   if (!l) { talk = { id: "pc", i: 0 }; return renderDialog(true); }
-  showScreen("lab"); startLab(l.id); scrollTo(0, 0);
+  startLab(l.id); showScreen("lab"); scrollTo(0, 0); $("#code").focus({ preventScroll: true });
 }
 function startLab(id) {
   lab = { id, def: LABS.find(l => l.id === id), passed: [], ran: false, hint: false, result: null };
@@ -1623,7 +2066,7 @@ let nbPage = null;
 function openNotebook(page) {
   const known = PAGES.filter(p => progress[p]);
   nbPage = progress[page] ? page : known.includes(nbPage) ? nbPage : known[known.length - 1];
-  menu = false; stopInput(); renderNotebook();
+  stopInput(); renderNotebook();
   if (!$("#notebook").open) $("#notebook").showModal();
   $("#notebook [aria-pressed=true]")?.focus();
 }
@@ -1635,9 +2078,8 @@ function renderNotebook() {
   $("#nbClose").onclick = () => $("#notebook").close();
   $$("[data-page]").forEach(b => b.onclick = () => { nbPage = b.dataset.page; renderNotebook(); $(`[data-page="${nbPage}"]`).focus(); });
 }
-$("#nbBtn").onclick = () => openNotebook(battle && BOSS_PAGE[battle.id]);
 $("#notebook").onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close(); };
-$("#notebook").onclose = () => { if (!busy()) $("#viewport").focus({ preventScroll: true }); };
+$("#notebook").onclose = () => { if (talk) $("#act").focus(); else if (!busy()) focusMap(); };
 
 /* ------------------------------------------------------------------
    Combates. El estado guarda claves, no textos, para cambiar de idioma.
@@ -1770,10 +2212,16 @@ function renderBattle(focus) {
    Entrada, idioma y arranque
 ------------------------------------------------------------------- */
 const KEYS = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
+const DO = {
+  play, title: openTitle, act: interact, map: () => openSheet("map"), lift: () => openSheet("lift"), reset: () => openSheet("reset"),
+  pc: () => openLab(), notebook: () => openNotebook(battle && BOSS_PAGE[battle.id]),
+};
+const HOTKEYS = { KeyM: "map", KeyE: "lift", KeyP: "pc" };
 /* Con teclado, las flechas mueven el foco entre los controles de la pantalla activa y Enter elige. */
 function controls() {
-  const zone = $("#notebook").open ? "#notebook" : talk ? "#dialog" : menu ? "header, #goal, #world > p" : "header, #goal, #lesson, #battle, #lab";
-  return $$(zone).flatMap(z => $$("button:enabled, a[href], input:enabled, textarea", z)).filter(el => el.offsetParent);
+  const zone = openDialog() ? "dialog[open]" : title ? "#title" : ".topbar, #lesson, #battle, #lab";
+  const list = talk && !openDialog() ? [...$$("#chat button"), $("#act")] : $$(zone).flatMap(z => $$("button:enabled, a[href], input:enabled, textarea", z));
+  return list.filter(el => el.getClientRects().length);
 }
 function moveFocus(dir) {
   const list = controls(), cur = document.activeElement, at = list.indexOf(cur);
@@ -1784,7 +2232,7 @@ function moveFocus(dir) {
     .map(o => ({ ...o, gap: sign > 0 ? o.q.top - c.bottom : c.top - o.q.bottom })).filter(o => o.gap > -4)
     .sort((a, b) => Math.abs(a.gap - b.gap) > 8 ? a.gap - b.gap : Math.abs(mid(a.q) - mid(c)) - Math.abs(mid(b.q) - mid(c)))[0];
   // Si lo siguiente aún no se ve, primero desplaza la página para poder leer lo que hay en medio.
-  const box = $("#notebook").open ? $("#notebook") : document.scrollingElement;
+  const box = openDialog() || (title ? $("#title") : document.scrollingElement);
   const area = box === document.scrollingElement ? { top: 0, bottom: innerHeight } : box.getBoundingClientRect();
   if (!next || next.q.top < area.top || next.q.bottom > area.bottom) {
     const before = box.scrollTop; box.scrollTop += sign * 140;
@@ -1792,19 +2240,22 @@ function moveFocus(dir) {
   }
   next?.el.focus();
 }
-function openMenu() { menu = true; stopInput(); $("#nbBtn").focus(); }
 let walkKey = null;  // una flecha que venía de caminar no debe mover la selección al abrirse un diálogo
 addEventListener("keydown", e => {
-  if (lab && !$("#notebook").open && e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!e.repeat) runLab(); return; }
+  const dlg = openDialog(), dir = KEYS[e.code];
+  if (lab && !dlg && e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!e.repeat) runLab(); return; }
   if (e.target.id === "code") { if (e.code === "Escape") $("#labRun").focus(); return; }  // dentro del editor, las teclas escriben
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  const nb = $("#notebook"), dir = KEYS[e.code];
-  if (e.code === "KeyN" && !e.repeat) return nb.open ? nb.close() : openNotebook(battle && BOSS_PAGE[battle.id]);
-  if (e.code === "Escape" && !nb.open) {
+  if (e.code === "KeyN" && !e.repeat && !title && dlg?.id !== "sheet") return dlg ? dlg.close() : DO.notebook();
+  if (HOTKEYS[e.code] && !e.repeat) {
+    if (!busy()) { e.preventDefault(); return DO[HOTKEYS[e.code]](); }
+    if (dlg?.id === "sheet" && sheet === HOTKEYS[e.code]) return dlg.close();
+  }
+  if (e.code === "Escape" && !dlg && !e.repeat) {
+    if (title) return play();
     if (talk) return closeTalk();
-    if (menu) return $("#viewport").focus({ preventScroll: true });
     if (lab) return closeLab();
-    if (!lesson && !battle) return openMenu();
+    if (!lesson && !battle) return openTitle();
   }
   if (dir) {
     e.preventDefault();
@@ -1817,21 +2268,38 @@ addEventListener("keydown", e => {
   if (enter && e.target.type === "checkbox") { e.preventDefault(); return e.target.click(); }
   if ((enter || e.code === "Space") && !e.target.closest?.("button, a, input") && (talk || !busy())) { e.preventDefault(); if (!e.repeat) interact(); }
 });
-$("#viewport").addEventListener("focus", () => { menu = false; });
-addEventListener("pointerdown", () => { menu = false; });
 addEventListener("keyup", e => { if (KEYS[e.code]) release(KEYS[e.code]); });
 addEventListener("blur", stopInput);
-addEventListener("resize", layout);
+addEventListener("pagehide", savePlace);
+new ResizeObserver(layout).observe($("#viewport"));
 $$("[data-dir]").forEach(b => {
-  b.onpointerdown = e => { e.preventDefault(); if (!talk) press(b.dataset.dir); };
+  b.onpointerdown = e => { e.preventDefault(); if (!busy()) press(b.dataset.dir); };
   b.onpointerup = b.onpointerleave = b.onpointercancel = () => release(b.dataset.dir);
   b.oncontextmenu = e => e.preventDefault();
 });
+/* Palanca: manda la dirección con más recorrido. Cerca del centro no se mueve. */
+const stick = $("#stick");
+let stickDir = null;
+function moveStick(e) {
+  const q = stick.getBoundingClientRect(), dx = e.clientX - q.left - q.width / 2, dy = e.clientY - q.top - q.height / 2;
+  const far = Math.hypot(dx, dy), k = far > 36 ? 36 / far : 1;
+  $("#knob").style.transform = `translate(${dx * k}px, ${dy * k}px)`;
+  // En la diagonal se queda con el eje que llevaba, para no zigzaguear.
+  const bias = stickDir === "left" || stickDir === "right" ? 1.25 : stickDir ? .8 : 1;
+  const dir = far < 14 ? null : Math.abs(dx) * bias > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
+  if (dir !== stickDir) { if (stickDir) release(stickDir); stickDir = dir; }
+  if (dir && !busy()) press(dir);
+}
+function dropStick() { if (stickDir) release(stickDir); stickDir = null; $("#knob").style.transform = ""; }
+stick.onpointerdown = e => { e.preventDefault(); stick.setPointerCapture(e.pointerId); moveStick(e); };
+stick.onpointermove = e => { if (stick.hasPointerCapture(e.pointerId)) moveStick(e); };
+stick.onpointerup = stick.onpointercancel = stick.onlostpointercapture = dropStick;
+stick.oncontextmenu = e => e.preventDefault();
+
 $("#act").onclick = interact;
-$("#reset").onclick = () => {
-  Object.keys(progress).forEach(id => delete progress[id]); save();
-  nbPage = null; walk = null; Object.assign(player, START); closeTalk();
-};
+$$("[data-do]").forEach(b => b.onclick = () => { DO[b.dataset.do](); if (!busy()) focusMap(); });
+$("#sheet").onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close(); };
+$("#sheet").onclose = () => { if (title) $("#play").focus(); else if (talk) $("#act").focus(); else if (!busy()) focusMap(); };
 
 function setLang(l) {
   lang = l === "es" ? "es" : "en";
@@ -1840,21 +2308,35 @@ function setLang(l) {
   $$("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
   $$("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
   $$("[data-dir]").forEach(b => b.setAttribute("aria-label", t(b.dataset.dir)));
-  $("#viewport").setAttribute("aria-label", t("office"));
+  $$("[data-tip]").forEach(b => { b.title = t(b.dataset.tip); b.setAttribute("aria-label", b.title); });
+  $("#viewport").setAttribute("aria-label", t("map"));
   $("#back").href = `index.html?lang=${lang}`;
   document.title = `${t("title")} — LangChain RPG`;
-  renderGoal(); renderDialog(); if (battle) renderBattle(); if (lesson) renderLesson(); if (lab) renderLab();
+  renderGoal(); renderDialog(); renderTitle(); if (battle) renderBattle(); if (lesson) renderLesson(); if (lab) renderLab();
   if ($("#notebook").open) renderNotebook();
+  if ($("#sheet").open) renderSheet();
 }
 function setTheme(th) { document.documentElement.dataset.theme = th; store.set("theme", th); }
 $("#themeBtn").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
-$$("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
+$$("[data-lang]").forEach(b => b.onclick = () => { setLang(b.dataset.lang); if (!busy()) focusMap(); });
 
 setTheme(store.get("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+$$("i[data-ic]").forEach(el => { el.outerHTML = ICON(el.dataset.ic); });
 $("#player .sprite").style.backgroundImage = SHEETS.player;
-drawMap(); renderNpcs();
+{ // portada con la ciudad de fondo
+  const bg = $("#titleBg"), c = buildScene("city").canvas; bg.width = c.width; bg.height = c.height; bg.getContext("2d").drawImage(c, 0, 0);
+}
+// Quien ya había empezado antes de que existiera la ciudad continúa en la escuela.
+if (Object.keys(progress).length) progress.arrived = true;
+{
+  let at = null;
+  try { at = JSON.parse(store.get("game-place")); } catch {}
+  const id = SCENES[at?.scene] && (at.scene !== "floor1" || progress.arrived) ? at.scene : progress.arrived ? "floor1" : "home";
+  const ok = at?.scene === id && buildScene(id).free.has(`${at.x},${at.y}`) && DELTA[at.dir] && !SCENES[id].exits[`${at.x},${at.y}`];
+  setScene(id, ok ? { x: at.x, y: at.y, dir: at.dir } : null);
+}
 setLang(new URLSearchParams(location.search).get("lang") || store.get("lang") || "en");
-$("#viewport").focus({ preventScroll: true });
+openTitle();
 </script>
 </body>
 </html>

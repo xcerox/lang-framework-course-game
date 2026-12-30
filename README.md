@@ -189,21 +189,29 @@ The roadmap is alive: it adapts to how each chapter goes.
 
 It is a short RPG that teaches chapter 1. Café Cloud opens in an hour and its assistant, Nimbo, is
 broken: it forgets what customers say, and it leaves people without an answer when there is a queue.
+You start at home and cross the city to a school where each floor is a chapter of the book. Floor 1 is
+ready, with a classroom, your office, a kitchen, a living room, an archive and a server room.
 
 - **Learn first.** Each member of the team teaches one idea with something to try: connecting a model,
   `invoke`, messages and roles, why the model has no memory, `stream` and `batch`.
 - **Keep a notebook.** Every lesson becomes a page you can open at any time, even in the middle of a battle.
 - **Then face the bosses.** To beat **Amnesia** you choose which messages to send to the model. To beat
   **Error 429** you tune `max_concurrency`.
-- **Write real code.** The practice PC has an editor and a console, with six practices guided step by
+- **Write real code.** The practice PC, which you can open from anywhere, has an editor and a console, with six practices guided step by
   step. When something fails, you see the line and an explanation.
+
+It works on phones too, best in landscape: a joystick to walk and a red button to talk and act. On a
+computer, everything can be done with the keyboard:
 
 | Key | What it does |
 |-----|--------------|
 | Arrows / WASD | Walk, or move between options |
 | Enter | Talk, choose |
 | N | Open or close the notebook |
-| Esc | Menu, or leave the code editor |
+| M | Map with the rooms and your next goal |
+| P | Practice PC |
+| E | Lift: change floor or go out to the city |
+| Esc | Title screen (reset, language, theme), or leave the code editor |
 | Ctrl+Enter | Run your code on the practice PC |
 
 The practice PC runs a simulator, not a real model: it understands the small part of Python these
